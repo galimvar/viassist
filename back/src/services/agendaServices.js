@@ -19,7 +19,7 @@ export const monthRequest = async (decalage, beneficiaireId) => {
 	return month;
 };
 
-export const creerEvenement = async (evenement, beneficiaireId, personneId) => {
+export const createEvent = async (evenement, beneficiaireId, personneId) => {
 	const { date_debut, date_fin, heure_debut, heure_fin, type_evenement_id } = evenement;
 
 	if (date_fin < date_debut) {
@@ -32,11 +32,11 @@ export const creerEvenement = async (evenement, beneficiaireId, personneId) => {
 			heure_fin: "L'heure de fin doit être après l'heure de début",
 		});
 	}
-	if (!(await AgendaModels.typeEvenementExiste(type_evenement_id))) {
+	if (!(await AgendaModels.typeEventsExist(type_evenement_id))) {
 		throw new ErreurHttp(422, 'Données invalides', {
 			type_evenement_id: "Ce type d'événement n'existe pas",
 		});
 	}
 
-	return AgendaModels.creerEvenement(evenement, beneficiaireId, personneId);
+	return AgendaModels.createEvents(evenement, beneficiaireId, personneId);
 };

@@ -5,13 +5,13 @@ const FORMAT_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const FORMAT_HEURE = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/;
 const LIEUX = ['à domicile', "à l'extérieur"];
 
-function dateValide(date) {
+function validateDate(date) {
 	if (typeof date !== 'string' || !FORMAT_DATE.test(date)) return false;
 	const newDate = new Date(date);
 	return !Number.isNaN(newDate.getTime()) && newDate.toISOString().slice(0, 10) === date;
 }
 
-function validerEvenement(body) {
+function validateEvent(body) {
 	const erreurs = {};
 	const {
 		intitule,
@@ -30,12 +30,12 @@ function validerEvenement(body) {
 		erreurs.intitule = "L'intitulé fait au maximum 50 caractères";
 	}
 
-	if (!dateValide(date_debut)) {
+	if (!validateDate(date_debut)) {
 		erreurs.date_debut = 'Date de début invalide (format AAAA-MM-JJ)';
 	}
 
 	// Facultative : si absente, l'événement dure une journée
-	if (date_fin !== undefined && date_fin !== null && date_fin !== '' && !dateValide(date_fin)) {
+	if (date_fin !== undefined && date_fin !== null && date_fin !== '' && !validateDate(date_fin)) {
 		erreurs.date_fin = 'Date de fin invalide (format AAAA-MM-JJ)';
 	}
 
@@ -48,7 +48,7 @@ function validerEvenement(body) {
 	}
 
 	if (!LIEUX.includes(lieu)) {
-		erreurs.lieu = `Le lieu doit être ${LIEUX.join(' ou ')} `;
+		erreurs.lieu = `Le lieu doit être ${LIEUX.join(' ou ')}`;
 	}
 
 	if (description !== undefined && description !== null && description !== '') {
@@ -95,12 +95,12 @@ export const getMonth = async (req, res) => {
 
 export const createEvent = async (req, res) => {
 	const body = req.body ?? {};
-	const erreurs = validerEvenement(body);
+	const erreurs = validateEvent(body);
 	if (Object.keys(erreurs).length > 0) {
 		throw new ErreurHttp(422, 'Données invalides', erreurs);
 	}
 
-	const evenement = await AgendaService.creerEvenement(
+	const evenement = await AgendaService.createEvent(
 		{
 			intitule: body.intitule.trim(),
 			date_debut: body.date_debut,
