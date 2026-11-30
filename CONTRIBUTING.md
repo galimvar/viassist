@@ -115,6 +115,7 @@ Le fichier `.github/pull_request_template.md` pré-remplit automatiquement chaqu
 
 - [ ] Les tests passent
 - [ ] Le lint ne remonte pas d'erreur
+- [ ] Les vérifications CI sont vertes
 - [ ] La documentation est à jour si nécessaire
 ```
 
@@ -126,6 +127,7 @@ Le fichier `.github/pull_request_template.md` pré-remplit automatiquement chaqu
 - Le code respecte l'architecture (voir les ADR front et back) : pas de requête SQL dans un contrôleur, pas d'appel à l'API dans un composant d'affichage, etc.
 - Les conventions de nommage sont respectées
 - Les tests et les fichiers `.http` sont présents et passent
+- La CI est verte (voir [ADR 007](./docs/adr/007-choix-integration-continue.md))
 - Le code est compréhensible : noms explicites, commentaires utiles
 
 ### Bonnes pratiques
