@@ -97,8 +97,7 @@ Content-Type: application/json
 
 { "nom": "Lagarre", }
 
-### 8. [F4] Date suivie d'une 2e ligne → actuel 500 / attendu 422
-###    Le drapeau /m fait valider la 1re ligne seule ; PostgreSQL refuse ensuite la valeur.
+### 8. [F4] Date suivie d'une 2e ligne → 422, erreurs.date_naissance (la regex porte sur toute la chaîne)
 POST {{baseUrl}}/auth/inscription
 Content-Type: application/json
 
