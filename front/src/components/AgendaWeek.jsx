@@ -189,7 +189,6 @@ const AgendaWeek = ({ decalage, dateFormat }) => {
 											.map(Number);
 										// Calcul where the even have to be place in the agenda
 										const y = ((hour * 60 + minute) * HAUTEUR_HEURES) / 60;
-										console.log(element.type_evenement.intitule);
 
 										return (
 											// Each event will be displayed as follow
