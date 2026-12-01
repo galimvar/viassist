@@ -12,12 +12,12 @@ function validerProfil({ nom, prenom, date_naissance, mail }) {
 	if (typeof nom !== 'string' || nom.trim() === '') {
 		erreurs.nom = 'Le nom est obligatoire';
 	} else if (nom.trim().length > 50) {
-		erreurs.nom = 'Le nom fait au maximum 100 caractères';
+		erreurs.nom = 'Le nom fait au maximum 50 caractères';
 	}
 	if (typeof prenom !== 'string' || prenom.trim() === '') {
 		erreurs.prenom = 'Le prénom est obligatoire';
 	} else if (prenom.trim().length > 50) {
-		erreurs.prenom = 'Le prénom fait au maximum 100 caractères';
+		erreurs.prenom = 'Le prénom fait au maximum 50 caractères';
 	}
 	if (typeof date_naissance !== 'string' || date_naissance.trim() === '') {
 		erreurs.date_naissance = 'La date de naissance est obligatoire';
