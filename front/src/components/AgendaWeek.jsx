@@ -7,6 +7,7 @@ import { Stethoscope, HouseHeart, UserRoundGroup } from 'lucide-react';
 const formaterDateLong = (iso) =>
 	new Date(`${iso}T00:00`).toLocaleDateString('fr-FR', {
 		day: 'numeric',
+		month: 'short',
 	});
 
 const formaterDateShort = (iso) =>
