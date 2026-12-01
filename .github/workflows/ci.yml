@@ -41,8 +41,8 @@ jobs:
       - name: 🎨 Vérifier le formatage (Prettier)
         run: npm run format:check
 
-      # - name: 🧪 Exécution des tests
-      #   run: npm test
+      - name: 🧪 Exécution des tests
+        run: npm test
 
   ci-front-end:
     runs-on: ubuntu-latest
