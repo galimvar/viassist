@@ -1,44 +1,206 @@
-@baseUrl = http://localhost:3000/api/auth
-### POST connexion ok, renvoie 200
-POST {{baseUrl}}/connexion
+@baseUrl = http://localhost:3000/api
+
+# ==========================================================================
+#  auth.http — inscription, connexion, session
+#  Le code des comptes est le même sur chore/tests-compte et sur dev : seuls les prérequis diffèrent.
+#
+#  PRÉREQUIS
+#   - Base : migrations 001 à 006 + seed.sql. Sur chore/tests-compte, docker-compose.exemple.yml
+#     n'a pas encore la ligne 006-multi-beneficiaires.sql : l'ajouter dans son docker-compose.yml
+#     (sinon le seed échoue), puis `docker compose down -v && docker compose up -d`.
+#   - back/.env : PORT=3000. Sur dev, .env.exemple ne contient plus PORT : l'ajouter à la main.
+#   - Lancer DANS L'ORDRE : REST Client mémorise le cookie de connexion.
+#
+#  Failles connues : « actuel X / attendu Y » = ce que l'API renvoie aujourd'hui / après le correctif.
+# ==========================================================================
+
+
+### 0. Contrôle : API et base joignables → 200 { api: "ok", base: "ok" }
+GET http://localhost:3000/
+
+### 0bis. Repartir d'un état propre → 204
+POST {{baseUrl}}/auth/deconnexion
+
+
+# ---------------------------------------------------------------- INSCRIPTION
+
+### 1. Inscription valide → 201, personne sans mot_de_passe_hash (mail unique à chaque exécution)
+# @name inscription
+POST {{baseUrl}}/auth/inscription
 Content-Type: application/json
 
 {
-    "mail":"sophie.martin@example.com",
-    "mot_de_passe":"Motdepasse1!"
+    "nom": "Lagarre",
+    "prenom": "Rémy",
+    "mail": "test.{{$timestamp}}@example.com",
+    "date_naissance": "1989/04/10",
+    "mot_de_passe": "Prout!1234"
 }
-### POST connexion pas ok, renvoie 401
-POST {{baseUrl}}/connexion
+
+### 2. Mail déjà pris, en majuscules et avec des espaces → 409 (le mail est normalisé avant la vérification)
+POST {{baseUrl}}/auth/inscription
 Content-Type: application/json
 
 {
-    "mail":"sophie.martin@example.com",
-    "mot_de_passe":"Motdepeasse1!"
+    "nom": "Martin",
+    "prenom": "Sophie",
+    "mail": "  SOPHIE.Martin@Example.com ",
+    "date_naissance": "1968/09/02",
+    "mot_de_passe": "Motdepasse1!"
 }
 
-### POST connexion vide, renvoie 422
-POST {{baseUrl}}/connexion
+### 3. Corps vide → 422, erreurs : nom, prenom, mail, date_naissance
+POST {{baseUrl}}/auth/inscription
+Content-Type: application/json
+
+{}
+
+### 4. Nom de 51 caractères → 422, erreurs.nom « au maximum 50 caractères »
+POST {{baseUrl}}/auth/inscription
 Content-Type: application/json
 
 {
-    "mail":"",
-    "mot_de_passe":""
+    "nom": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "prenom": "Rémy",
+    "mail": "test.nom.{{$timestamp}}@example.com",
+    "date_naissance": "1989/04/10",
+    "mot_de_passe": "Prout!1234"
 }
 
-### GET connexion ok, renvoie 204
-POST {{baseUrl}}/deconnexion
-
-
-### POST renvoie 201
-POST {{baseUrl}}/inscription
+### 5. Date au format ISO (tirets) → 422, erreurs.date_naissance (format attendu YYYY/MM/DD)
+POST {{baseUrl}}/auth/inscription
 Content-Type: application/json
 
 {
-    "nom":"Lagarre",
-    "prenom":"Rémy",
-    "mail":"remy.lagarre@gmail.com",
-    "date_naissance":"1989/04/10",
-    "mot_de_passe":"Prout!1234"
+    "nom": "Lagarre",
+    "prenom": "Rémy",
+    "mail": "test.date.{{$timestamp}}@example.com",
+    "date_naissance": "1989-04-10",
+    "mot_de_passe": "Prout!1234"
 }
-### GET renvoie 200
-GET {{baseUrl}}/moi
+
+### 6. Mot de passe de 5 caractères → 422, erreurs.mot_de_passe
+POST {{baseUrl}}/auth/inscription
+Content-Type: application/json
+
+{
+    "nom": "Lagarre",
+    "prenom": "Rémy",
+    "mail": "test.mdp.{{$timestamp}}@example.com",
+    "date_naissance": "1989/04/10",
+    "mot_de_passe": "court"
+}
+
+### 7. JSON mal formé → 400 « Le corps de la requête doit être du JSON valide »
+POST {{baseUrl}}/auth/inscription
+Content-Type: application/json
+
+{ "nom": "Lagarre", }
+
+### 8. [F4] Date suivie d'une 2e ligne → actuel 500 / attendu 422
+###    Le drapeau /m fait valider la 1re ligne seule ; PostgreSQL refuse ensuite la valeur.
+POST {{baseUrl}}/auth/inscription
+Content-Type: application/json
+
+{
+    "nom": "Lagarre",
+    "prenom": "Rémy",
+    "mail": "test.f4.{{$timestamp}}@example.com",
+    "date_naissance": "1989/04/10\nabc",
+    "mot_de_passe": "Prout!1234"
+}
+
+### 9. Date impossible (30 février) → actuel 500 / attendu 422 (le format est bon, la date n'existe pas)
+POST {{baseUrl}}/auth/inscription
+Content-Type: application/json
+
+{
+    "nom": "Lagarre",
+    "prenom": "Rémy",
+    "mail": "test.fevrier.{{$timestamp}}@example.com",
+    "date_naissance": "2023/02/30",
+    "mot_de_passe": "Prout!1234"
+}
+
+
+# ---------------------------------------------------------------- CONNEXION
+
+### 10. Connexion du compte créé au 1 → 200 + cookie token (httpOnly)
+POST {{baseUrl}}/auth/connexion
+Content-Type: application/json
+
+{
+    "mail": "{{inscription.response.body.personne.mail}}",
+    "mot_de_passe": "Prout!1234"
+}
+
+### 11. Connexion de Sophie, mail en majuscules → 200 (normalisation)
+POST {{baseUrl}}/auth/connexion
+Content-Type: application/json
+
+{
+    "mail": "SOPHIE.MARTIN@example.com",
+    "mot_de_passe": "Motdepasse1!"
+}
+
+### 12. Mauvais mot de passe → 401 « mail ou mot de passe incorrect »
+POST {{baseUrl}}/auth/connexion
+Content-Type: application/json
+
+{
+    "mail": "sophie.martin@example.com",
+    "mot_de_passe": "Motdepeasse1!"
+}
+
+### 13. [F2] Mail inconnu → actuel 404 / attendu 401, même message que le 12
+###    Avec 404, on peut savoir quels mails ont un compte.
+POST {{baseUrl}}/auth/connexion
+Content-Type: application/json
+
+{
+    "mail": "personne.inconnue@example.com",
+    "mot_de_passe": "Motdepasse1!"
+}
+
+### 14. Compte archivé (Martine, seed) → même réponse que le 13 : un compte archivé ne se connecte pas
+POST {{baseUrl}}/auth/connexion
+Content-Type: application/json
+
+{
+    "mail": "martine.perrin@example.com",
+    "mot_de_passe": "Motdepasse1!"
+}
+
+### 15. Champs vides → 422, erreurs : mail, mot_de_passe
+POST {{baseUrl}}/auth/connexion
+Content-Type: application/json
+
+{
+    "mail": "",
+    "mot_de_passe": ""
+}
+
+
+# ---------------------------------------------------------------- SESSION
+
+### 16. Connexion de Sophie → 200 (cookie pour la suite)
+POST {{baseUrl}}/auth/connexion
+Content-Type: application/json
+
+{
+    "mail": "sophie.martin@example.com",
+    "mot_de_passe": "Motdepasse1!"
+}
+
+### 17. Mon profil → 200 : id, nom, prenom, date_naissance, mail, telephone. Ni hash ni role_id.
+GET {{baseUrl}}/auth/moi
+
+### 18. Cookie forgé → 401 « Session expirée ou invalide » (signature JWT refusée)
+GET {{baseUrl}}/auth/moi
+Cookie: token=eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOjF9.signature-bidon
+
+### 19. Déconnexion → 204 (le cookie est effacé)
+POST {{baseUrl}}/auth/deconnexion
+
+### 20. Profil après déconnexion → 401 « Connexion requise »
+GET {{baseUrl}}/auth/moi

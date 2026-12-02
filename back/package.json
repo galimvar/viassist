@@ -4,7 +4,8 @@
 	"description": "",
 	"main": "./src/server.js",
 	"scripts": {
-		"test": "echo \"Error: no test specified\" && exit 1",
+		"test": "vitest run",
+		"test:watch": "vitest",
 		"dev": "nodemon ./src/server.js",
 		"start": "node ./src/server.js",
 		"lint": "eslint .",
@@ -29,6 +30,7 @@
 		"eslint-config-prettier": "^10.1.8",
 		"globals": "^17.14.0",
 		"nodemon": "^3.1.14",
-		"prettier": "^3.9.10"
+		"prettier": "^3.9.10",
+		"vitest": "^5.1.2"
 	}
 }

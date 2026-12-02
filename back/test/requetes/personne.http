@@ -50,3 +50,16 @@ Content-Type: application/json
 
 ### 6. Déconnexion → 204
 POST {{baseUrl}}/auth/deconnexion
+
+### 7. [F3] Doublon de /auth/inscription → actuel 201 / attendu 404 (route à supprimer)
+###    Validation différente : accepte une date ISO, et les messages annoncent « 100 caractères » (F5).
+POST {{baseUrl}}/personne/inscription
+Content-Type: application/json
+
+{
+    "nom": "Doublon",
+    "prenom": "Route",
+    "date_naissance": "1990-01-01",
+    "mail": "test.f3.{{$timestamp}}@example.com",
+    "mot_de_passe": "Prout!1234"
+}
