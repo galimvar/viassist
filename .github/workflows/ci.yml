@@ -16,6 +16,39 @@ jobs:
       run:
         working-directory: ./back
 
+    # Base PostgreSQL de test : un conteneur créé au début du job et détruit à la fin.
+    # Mot de passe en clair : la base est jetable et injoignable de l'extérieur, ce n'est pas un secret.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: viassist_test
+          # mêmes locale et fuseau que bdd/docker-compose.exemple.yml
+          POSTGRES_INITDB_ARGS: '--locale-provider=icu --icu-locale=fr-FR'
+          TZ: Europe/Paris
+        # les étapes tournent sur la machine, pas dans un conteneur :
+        # sans ce mapping, localhost:5432 ne joint pas Postgres
+        ports:
+          - 5432:5432
+        # GitHub attend que Postgres réponde avant de lancer les étapes
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    # Remplace back/.env (gitignoré, absent sur GitHub) : lues par db.js et server.js.
+    # Valeurs non sensibles, partagées par toutes les étapes du job.
+    # Le secret JWT n'est PAS ici : il n'est donné qu'à l'étape qui en a besoin.
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: test
+      DB_NAME: viassist_test
+      PORT: 3000
+
     # Etapes du job backend, s'exécutent les unes après les autres
     # ('uses': permet d'utiliser une action GitHub prête à l'emploi)
     steps:
@@ -41,8 +74,48 @@ jobs:
       - name: 🎨 Vérifier le formatage (Prettier)
         run: npm run format:check
 
-      # - name: 🧪 Exécution des tests
-      #   run: npm test
+      # Le service Postgres démarre avant le checkout : il ne peut pas monter nos fichiers .sql
+      # comme docker-compose en local. On rejoue donc migrations puis seed avec psql.
+      - name: 🗄️ Appliquer migrations et seed
+        # bdd/ est à la racine du dépôt, pas dans ./back
+        working-directory: .
+        # psql lit les variables PG*, on les reprend des DB_* du job
+        env:
+          PGHOST: ${{ env.DB_HOST }}
+          PGPORT: ${{ env.DB_PORT }}
+          PGUSER: ${{ env.DB_USER }}
+          PGPASSWORD: ${{ env.DB_PASSWORD }}
+          PGDATABASE: ${{ env.DB_NAME }}
+        # ON_ERROR_STOP : sans lui, psql continue après une erreur SQL et l'étape reste verte
+        run: |
+          for f in bdd/migrations/*.sql bdd/seed.sql; do
+            echo "▶ $f"
+            psql -v ON_ERROR_STOP=1 -q -f "$f"
+          done
+
+      # Vitest mocke les modèles : ni base ni secret (vitest.config.js fournit un faux JWT_SECRET)
+      - name: 🧪 Exécution des tests
+        run: npm test
+
+      # Smoke test : vérifie seulement que l'API démarre et répond sur l'essentiel.
+      # Base joignable, connexion avec un compte du seed, puis /moi qui relit le JWT :
+      # le secret sert bien à signer ET à vérifier le jeton.
+      - name: 🚬 Smoke test de l'API
+        # secret limité à cette étape (moindre privilège), masqué dans les logs (***)
+        env:
+          JWT_SECRET: ${{ secrets.JWT_SECRET_TEST }}
+        run: |
+          # PR depuis un fork ou secret pas encore créé : GitHub donne une chaîne vide sans erreur
+          test -n "$JWT_SECRET" || { echo "::error::Secret JWT_SECRET_TEST absent (PR depuis un fork ?)"; exit 1; }
+          npm start &
+          curl -sf --retry 10 --retry-connrefused --retry-delay 1 http://localhost:$PORT/
+          echo
+          curl -sf -c cookies.txt -X POST http://localhost:$PORT/api/auth/connexion \
+            -H 'Content-Type: application/json' \
+            -d '{"mail":"sophie.martin@example.com","mot_de_passe":"Motdepasse1!"}'
+          echo
+          curl -sf -b cookies.txt http://localhost:$PORT/api/auth/moi
+          echo
 
   ci-front-end:
     runs-on: ubuntu-latest
