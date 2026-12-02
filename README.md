@@ -87,7 +87,8 @@ Ouvrir l'adresse affichée par Vite (en général http://localhost:5173). L'API 
 | `back` | `npm run format` / `npm run format:check` | Reformate / vérifie le formatage avec Prettier |
 | `front` | `npm run dev` | Lance le serveur de développement Vite |
 | `front` | `npm run build` | Construit la version de production |
-| `front` | `npm run lint` | Vérifie le code avec oxlint |
+| `front` | `npm run lint` | Vérifie le code avec ESLint |
+| `front` | `npm run format` / `npm run format:check` | Reformate / vérifie le formatage avec Prettier |
 
 Les requêtes de test de l'API sont dans `back/test/requetes/*.http`. Elles s'exécutent avec l'extension VS Code [REST Client](https://marketplace.visualstudio.com/items?itemName=humao.rest-client), en commençant par `auth.http` pour se connecter.
 
