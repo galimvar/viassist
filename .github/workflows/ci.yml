@@ -93,6 +93,10 @@ jobs:
             psql -v ON_ERROR_STOP=1 -q -f "$f"
           done
 
+      # Vitest mocke les modèles : ni base ni secret (vitest.config.js fournit un faux JWT_SECRET)
+      - name: 🧪 Exécution des tests
+        run: npm test
+
       # Smoke test : vérifie seulement que l'API démarre et répond sur l'essentiel.
       # Base joignable, connexion avec un compte du seed, puis /moi qui relit le JWT :
       # le secret sert bien à signer ET à vérifier le jeton.
@@ -112,11 +116,6 @@ jobs:
           echo
           curl -sf -b cookies.txt http://localhost:$PORT/api/auth/moi
           echo
-
-      # Quand Vitest sera installé, donner aussi le secret à cette étape :
-      # env: JWT_SECRET: ${{ secrets.JWT_SECRET_TEST }}
-      # - name: 🧪 Exécution des tests
-      #   run: npm test
 
   ci-front-end:
     runs-on: ubuntu-latest
