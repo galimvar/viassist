@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import ChampModifier from './ChampModifier.jsx';
 
 const EventCreation = () => {
@@ -12,82 +12,105 @@ const EventCreation = () => {
 		description: '',
 	});
 
-	const [intitule, setIntitule] = useState();
-	const [startingDate, setStartingDate] = useState();
-	const [endingDate, setEndingDate] = useState();
-	const [startingTime, setStartingTime] = useState();
-	const [endingTime, setEndingTime] = useState();
-	const [place, setPlace] = useState();
-	const [description, setDescription] = useState();
+	const handleChange = (e) => {
+		const { name, value } = e.target;
+		setFormData((prev) => ({ ...prev, [name]: value }));
+	};
+
+	const updateField = (name) => (value) => {
+		setFormData((prev) => ({ ...prev, [name]: value }));
+	};
+
+	const handleSubmit = (e) => {
+		e.preventDefault();
+		console.log('À envoyer :', formData);
+	};
 
 	return (
 		<>
-			<form>
+			<form onSubmit={handleSubmit}>
 				<label htmlFor="intitule">Intitule</label>
 				<select
 					id="intitule"
+					name="intitule"
 					className="select w-full"
-					onChange={(e) => setIntitule(e.target.value)}
+					onChange={handleChange}
+					value={formData.intitule}
 					required
 				>
-					<option>---</option>
+					<option value="">---</option>
 					<option value="paramedical">Paramédical</option>
 					<option value="medical">Médical</option>
 					<option value="aide à domicile">Aide à domicile</option>
 					<option value="proches">Proches</option>
 					<option value="autres">Autres</option>
 				</select>
+
 				<ChampModifier
 					id="startDate"
 					label="Date de début"
 					type="date"
-					value={startingDate}
-					onChange={(e) => setStartingDate(e.target.value)}
+					value={formData.date_debut}
+					onChange={updateField('date_debut')}
+					required
 					// error={erreurs.startingDate}
 				/>
+
 				<ChampModifier
 					id="endDate"
 					label="Date de fin"
 					type="date"
-					value={endingDate}
-					onChange={(e) => setEndingDate(e.target.value)}
+					value={formData.date_fin}
+					onChange={updateField('date_fin')}
+					required
 					// error={erreurs.endingDate}
 				/>
+
 				<ChampModifier
 					id="startTime"
 					label="Heure de début"
 					type="time"
-					value={startingTime}
-					onChange={(e) => setStartingTime(e.target.value)}
+					value={formData.heure_debut}
+					onChange={updateField('heure_debut')}
+					required
 					// error={erreurs.startingTime}
 				/>
+
 				<ChampModifier
 					id="endTime"
 					label="Heure de fin"
 					type="time"
-					value={endingTime}
-					onChange={(e) => setEndingTime(e.target.value)}
+					value={formData.heure_fin}
+					onChange={updateField('heure_fin')}
+					required
 					// error={erreurs.endingTime}
 				/>
+
 				<label htmlFor="place">Lieu</label>
 				<select
 					id="place"
 					className="select w-full"
-					onChange={(e) => setPlace(e.target.value)}
+					name="lieu"
+					onChange={handleChange}
+					value={formData.lieu}
 					required
 				>
-					<option>---</option>
+					<option value="">---</option>
 					<option value="home">À domicile</option>
 					<option value="away">Distanciel</option>
 				</select>
+
 				<ChampModifier
 					id="description"
 					label="Description"
 					type="text"
-					value={description}
-					onChange={(e) => setDescription(e.target.value)}
+					value={formData.description}
+					onChange={updateField('description')}
 					// error={erreurs.description}
 				/>
+				<button type="submit" className="btn btn-primary w-full mt-2">
+					Créer l'événement
+				</button>
 				{/* 
 				<label htmlFor="endingDate">Date de fin</label>
 				<input name="endingDate" type="date" />
