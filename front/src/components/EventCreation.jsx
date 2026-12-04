@@ -1,16 +1,41 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import ChampModifier from './ChampModifier.jsx';
 
+const TYPES = {
+	1: 'Médical',
+	2: 'Paramédical',
+	3: 'Aide à domicile',
+	4: 'Autres',
+	5: 'Proches',
+};
+
+const LIEUX = {
+	'à domicile': 'À domicile',
+	"à l'extérieur": "À l'extérieur",
+};
+
+const FORM_VIDE = {
+	intitule: '',
+	type_evenement_id: '',
+	date_debut: '',
+	date_fin: '',
+	heure_debut: '',
+	heure_fin: '',
+	lieu: '',
+	description: '',
+};
+
+const formatDateRecap = (date) => {
+	if (!date) return 'Aucune date';
+
+	const [year, month, day] = date.split('-');
+	return `${day}/${month}/${year}`;
+};
+
 const EventCreation = () => {
-	const [formData, setFormData] = useState({
-		intitule: '',
-		date_debut: '',
-		date_fin: '',
-		heure_debut: '',
-		heure_fin: '',
-		lieu: '',
-		description: '',
-	});
+	const [formData, setFormData] = useState(FORM_VIDE);
+	const [sending, setSending] = useState(false);
+	const confirmRef = useRef(null);
 
 	const handleChange = (e) => {
 		const { name, value } = e.target;
@@ -23,27 +48,68 @@ const EventCreation = () => {
 
 	const handleSubmit = (e) => {
 		e.preventDefault();
-		console.log('À envoyer :', formData);
+		confirmRef.current.showModal();
+	};
+
+	const handleCancel = () => {
+		confirmRef.current.close();
+	};
+
+	const handleConfirm = async () => {
+		setSending(true);
+
+		try {
+			const payload = {
+				...formData,
+				type_evenement_id: Number(formData.type_evenement_id),
+			};
+
+			const res = await fetch('???', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(payload),
+			});
+
+			if (!res.ok) throw new Error(`Erreur ${res.status}`);
+
+			setFormData(FORM_VIDE);
+			confirmRef.current.close();
+		} catch (err) {
+			console.error(err);
+			alert('La création a échoué.');
+		} finally {
+			setSending(false);
+		}
 	};
 
 	return (
 		<>
 			<form onSubmit={handleSubmit}>
-				<label htmlFor="intitule">Intitule</label>
-				<select
+				<ChampModifier
 					id="intitule"
-					name="intitule"
+					label="Intitulé"
+					type="text"
+					value={formData.intitule}
+					onChange={updateField('intitule')}
+					required
+					// error={erreurs.intitule}
+				/>
+
+				<label htmlFor="type_evenement_id">Type d'événement</label>
+				<select
+					id="type_evenement_id"
+					name="type_evenement_id"
 					className="select w-full"
 					onChange={handleChange}
-					value={formData.intitule}
+					value={formData.type_evenement_id}
 					required
 				>
 					<option value="">---</option>
-					<option value="paramedical">Paramédical</option>
-					<option value="medical">Médical</option>
-					<option value="aide à domicile">Aide à domicile</option>
-					<option value="proches">Proches</option>
-					<option value="autres">Autres</option>
+					{Object.entries(TYPES).map(([id, label]) => (
+						<option key={id} value={id}>
+							{label}
+						</option>
+					))}
 				</select>
 
 				<ChampModifier
@@ -53,7 +119,7 @@ const EventCreation = () => {
 					value={formData.date_debut}
 					onChange={updateField('date_debut')}
 					required
-					// error={erreurs.startingDate}
+					// error={erreurs.date_debut}
 				/>
 
 				<ChampModifier
@@ -63,7 +129,7 @@ const EventCreation = () => {
 					value={formData.date_fin}
 					onChange={updateField('date_fin')}
 					required
-					// error={erreurs.endingDate}
+					// error={erreurs.date_fin}
 				/>
 
 				<ChampModifier
@@ -73,7 +139,7 @@ const EventCreation = () => {
 					value={formData.heure_debut}
 					onChange={updateField('heure_debut')}
 					required
-					// error={erreurs.startingTime}
+					// error={erreurs.heure_debut}
 				/>
 
 				<ChampModifier
@@ -83,7 +149,7 @@ const EventCreation = () => {
 					value={formData.heure_fin}
 					onChange={updateField('heure_fin')}
 					required
-					// error={erreurs.endingTime}
+					// error={erreurs.heure_fin}
 				/>
 
 				<label htmlFor="place">Lieu</label>
@@ -96,8 +162,11 @@ const EventCreation = () => {
 					required
 				>
 					<option value="">---</option>
-					<option value="home">À domicile</option>
-					<option value="away">Distanciel</option>
+					{Object.entries(LIEUX).map(([valeur, label]) => (
+						<option key={valeur} value={valeur}>
+							{label}
+						</option>
+					))}
 				</select>
 
 				<ChampModifier
@@ -108,25 +177,71 @@ const EventCreation = () => {
 					onChange={updateField('description')}
 					// error={erreurs.description}
 				/>
+
 				<button type="submit" className="btn btn-primary w-full mt-2">
 					Créer l'événement
 				</button>
-				{/* 
-				<label htmlFor="endingDate">Date de fin</label>
-				<input name="endingDate" type="date" />
-
-				<label htmlFor="startingTime">Heure de début</label>
-				<input name="startingTime" type="time" />
-
-				<label htmlFor="endingTime">Heure de fin</label>
-				<input name="endingTime" type="time" />
-
-				<label htmlFor="place">Lieu</label>
-				<input name="place" type="text" />
-
-				<label htmlFor="description">Description</label>
-				<input name="description" type="text" /> */}
 			</form>
+
+			<dialog ref={confirmRef} className="modal">
+				<div className="modal-box">
+					<h3 className="text-lg font-bold">Confirmer la création ?</h3>
+					<ul className="py-4 space-y-1">
+						<li>
+							<span className="font-semibold">Intitulé :</span> {formData.intitule}
+						</li>
+						<li>
+							<span className="font-semibold">Type d'événement :</span>{' '}
+							{TYPES[formData.type_evenement_id]}
+						</li>
+						<li>
+							<span className="font-semibold">Date de début :</span>{' '}
+							{formatDateRecap(formData.date_debut)}
+						</li>
+						<li>
+							<span className="font-semibold">Date de fin :</span>{' '}
+							{formatDateRecap(formData.date_fin)}
+						</li>
+						<li>
+							<span className="font-semibold">Heure de début :</span>{' '}
+							{formData.heure_debut}
+						</li>
+						<li>
+							<span className="font-semibold">Heure de fin :</span>{' '}
+							{formData.heure_fin}
+						</li>
+						<li>
+							<span className="font-semibold">Lieu :</span> {LIEUX[formData.lieu]}
+						</li>
+						<li>
+							<span className="font-semibold">Description :</span>{' '}
+							{formData.description || '—'}
+						</li>
+					</ul>
+					<div className="modal-action">
+						<button
+							type="button"
+							className="btn btn-accent"
+							onClick={handleCancel}
+							disabled={sending}
+						>
+							Modifier
+						</button>
+						<button
+							type="button"
+							className="btn btn-primary"
+							onClick={handleConfirm}
+							disabled={sending}
+						>
+							{sending ? (
+								<span className="loading loading-spinner loading-sm" />
+							) : (
+								'Confirmer'
+							)}
+						</button>
+					</div>
+				</div>
+			</dialog>
 		</>
 	);
 };
