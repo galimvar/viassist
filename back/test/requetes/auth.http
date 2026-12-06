@@ -151,8 +151,8 @@ Content-Type: application/json
     "mot_de_passe": "Motdepeasse1!"
 }
 
-### 13. [F2] Mail inconnu → actuel 404 / attendu 401, même message que le 12
-###    Avec 404, on peut savoir quels mails ont un compte.
+### 13. [F2] Mail inconnu → 401, même message et à peu près même durée que le 12
+###    (on ne peut pas savoir quels mails ont un compte)
 POST {{baseUrl}}/auth/connexion
 Content-Type: application/json
 
