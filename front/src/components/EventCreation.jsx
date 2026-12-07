@@ -1,5 +1,7 @@
 import { useState, useRef } from 'react';
 import ChampModifier from './ChampModifier.jsx';
+import { createEvent } from '../api/beneficiaires.js';
+import { useBeneficiaire } from '../context/BeneficiaireContext.jsx';
 
 const TYPES = {
 	1: 'Médical',
@@ -36,6 +38,7 @@ const EventCreation = () => {
 	const [formData, setFormData] = useState(FORM_VIDE);
 	const [sending, setSending] = useState(false);
 	const confirmRef = useRef(null);
+	const beneficiaireId = useBeneficiaire().actif.id;
 
 	const handleChange = (e) => {
 		const { name, value } = e.target;
@@ -64,19 +67,13 @@ const EventCreation = () => {
 				type_evenement_id: Number(formData.type_evenement_id),
 			};
 
-			const res = await fetch('???', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify(payload),
-			});
-
-			if (!res.ok) throw new Error(`Erreur ${res.status}`);
+			await createEvent(beneficiaireId, payload);
 
 			setFormData(FORM_VIDE);
 			confirmRef.current.close();
 		} catch (err) {
 			console.error(err);
-			alert('La création a échoué.');
+			alert(err.message);
 		} finally {
 			setSending(false);
 		}
@@ -186,38 +183,22 @@ const EventCreation = () => {
 			<dialog ref={confirmRef} className="modal">
 				<div className="modal-box">
 					<h3 className="text-lg font-bold">Confirmer la création ?</h3>
-					<ul className="py-4 space-y-1">
-						<li>
-							<span className="font-semibold">Intitulé :</span> {formData.intitule}
-						</li>
-						<li>
-							<span className="font-semibold">Type d'événement :</span>{' '}
-							{TYPES[formData.type_evenement_id]}
-						</li>
-						<li>
-							<span className="font-semibold">Date de début :</span>{' '}
-							{formatDateRecap(formData.date_debut)}
-						</li>
-						<li>
-							<span className="font-semibold">Date de fin :</span>{' '}
-							{formatDateRecap(formData.date_fin)}
-						</li>
-						<li>
-							<span className="font-semibold">Heure de début :</span>{' '}
-							{formData.heure_debut}
-						</li>
-						<li>
-							<span className="font-semibold">Heure de fin :</span>{' '}
-							{formData.heure_fin}
-						</li>
-						<li>
-							<span className="font-semibold">Lieu :</span> {LIEUX[formData.lieu]}
-						</li>
-						<li>
-							<span className="font-semibold">Description :</span>{' '}
-							{formData.description || '—'}
-						</li>
-					</ul>
+					<dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 py-4">
+						<dt className="font-semibold">Intitulé :</dt> <dd>{formData.intitule}</dd>{' '}
+						<dt className="font-semibold">Type d'événement :</dt>
+						<dd>{TYPES[formData.type_evenement_id]}</dd>
+						<dt className="font-semibold">Date de début :</dt>
+						<dd>{formatDateRecap(formData.date_debut)}</dd>
+						<dt className="font-semibold">Date de fin :</dt>
+						<dd>{formatDateRecap(formData.date_fin)}</dd>
+						<dt className="font-semibold">Heure de début :</dt>
+						<dd>{formData.heure_debut}</dd>
+						<dt className="font-semibold">Heure de fin :</dt>
+						<dd>{formData.heure_fin}</dd>
+						<dt className="font-semibold">Lieu :</dt> <dd>{LIEUX[formData.lieu]}</dd>
+						<dt className="font-semibold">Description :</dt>
+						<dd>{formData.description || '—'}</dd>
+					</dl>
 					<div className="modal-action">
 						<button
 							type="button"
