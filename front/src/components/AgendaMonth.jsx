@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+// import { useState, useEffect } from 'react';
 
 const AgendaMonth = () => {
-	let data;
+	let data = '';
 
 	if (!data)
 		return (

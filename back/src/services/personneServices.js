@@ -5,30 +5,6 @@ import { ErreurHttp } from '../erreurs.js';
 
 const COUT_HASH = 10;
 
-export async function createUser(personne) {
-	const existante = await Personne.trouverParMail(personne.mail);
-	if (existante) {
-		throw new ErreurHttp(409, 'Un compte existe déjà avec cet email');
-	}
-
-	const mot_de_passe_hash = await bcrypt.hash(personne.mot_de_passe, COUT_HASH);
-	try {
-		return await Personne.creer({
-			nom: personne.nom,
-			prenom: personne.prenom,
-			date_naissance: personne.date_naissance,
-			mail: personne.mail,
-			mot_de_passe_hash,
-		});
-	} catch (erreur) {
-		// 23505 = violation de UNIQUE : deux inscriptions au même instant
-		if (erreur.code === '23505') {
-			throw new ErreurHttp(409, 'Un compte existe déjà avec cet email');
-		}
-		throw erreur;
-	}
-}
-
 export async function modifierUser(personne) {
 	const {
 		id,

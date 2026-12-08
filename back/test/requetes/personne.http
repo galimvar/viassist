@@ -51,8 +51,7 @@ Content-Type: application/json
 ### 6. Déconnexion → 204
 POST {{baseUrl}}/auth/deconnexion
 
-### 7. [F3] Doublon de /auth/inscription → actuel 201 / attendu 404 (route à supprimer)
-###    Validation différente : accepte une date ISO, et les messages annoncent « 100 caractères » (F5).
+### 7. [F3] Ancien doublon de /auth/inscription → 404 (route supprimée : une seule porte d'inscription)
 POST {{baseUrl}}/personne/inscription
 Content-Type: application/json
 

@@ -2,7 +2,8 @@ import * as authService from '../services/authServices.js';
 import { ErreurHttp } from '../erreurs.js';
 
 const FORMAT_MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const FORMAT_DATE_NAISSANCE = /^\d{4}\/\d{2}\/\d{2}$/m;
+// Sans drapeau m : ^ et $ encadrent TOUTE la chaîne (avec m, une seule ligne valide suffirait)
+const FORMAT_DATE_NAISSANCE = /^\d{4}\/\d{2}\/\d{2}$/;
 const DUREE_COOKIE_MS = 2 * 60 * 60 * 1000; // 2 h, comme le token
 
 // ---------- Validation : la forme des données, avant toute règle métier ----------
