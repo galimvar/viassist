@@ -58,7 +58,7 @@ function Compte() {
 		return () => {
 			actif = false;
 		};
-	}, []);
+	}, [deconnexion]);
 
 	function ouvrirEdition() {
 		setFormulaire(versFormulaire(compte));
