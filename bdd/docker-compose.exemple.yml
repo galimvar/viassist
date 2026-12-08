@@ -1,7 +1,11 @@
 # Modèle de configuration de la base PostgreSQL.
 # 1. Copier ce fichier en docker-compose.yml (gitignoré) dans le même dossier.
 # 2. Remplacer USER, PASSWORD, NAME et PORT_LOCAL par vos valeurs,
-#    les mêmes que DB_USER, DB_PASSWORD, DB_NAME et DB_PORT dans back/.env.
+#    les mêmes que DB_NAME et DB_PORT dans back/.env. USER / PASSWORD servent aux migrations, pas à l'API.
+# 3. Après le premier lancement, activer l'utilisateur de l'API (migration 007) avec un mot de passe
+#    généré (node -e "console.log(require('crypto').randomBytes(32).toString('hex'))") :
+#      docker exec -it viassist-db psql -U USER -d NAME -c "ALTER ROLE viassist_app LOGIN PASSWORD 'mot_de_passe_genere'"
+#    puis mettre DB_USER=viassist_app et DB_PASSWORD=mot_de_passe_genere dans back/.env.
 #
 # Lancer :   docker compose up -d
 # Arrêter :  docker compose down        (les données sont conservées dans le volume)
@@ -28,6 +32,7 @@ services:
             - ./migrations/004-migration-est-archive.sql:/docker-entrypoint-initdb.d/004-migration-est-archive.sql
             - ./migrations/005-migration-telephone.sql:/docker-entrypoint-initdb.d/005-migration-telephone.sql
             - ./migrations/006-multi-beneficiaires.sql:/docker-entrypoint-initdb.d/006-multi-beneficiaires.sql
+            - ./migrations/007-role-applicatif.sql:/docker-entrypoint-initdb.d/007-role-applicatif.sql
             - ./seed.sql:/docker-entrypoint-initdb.d/02_seed.sql
             - viassist-data:/var/lib/postgresql/data
 
