@@ -81,3 +81,36 @@ export const monthQuery = async (decalage, beneficiaireId) => {
 	);
 	return rows[0].resultat;
 };
+
+export const typeEventsExist = async (id) => {
+	const { rows } = await db.query(
+		'SELECT EXISTS (SELECT 1 FROM type_evenement WHERE id = $1) AS exist',
+		[id],
+	);
+	return rows[0].exist;
+};
+
+export const createEvents = async (evenement, beneficiaireId, personneId) => {
+	const { rows } = await db.query(
+		`INSERT INTO evenement (intitule, date_debut, date_fin, heure_debut, heure_fin, lieu,
+		                        description, type_evenement_id, beneficiaire_id, personne_id)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+		 RETURNING id, intitule,
+		           TO_CHAR(date_debut, 'YYYY-MM-DD') AS date_debut,
+		           TO_CHAR(date_fin, 'YYYY-MM-DD') AS date_fin,
+		           heure_debut, heure_fin, lieu, description, type_evenement_id`,
+		[
+			evenement.intitule,
+			evenement.date_debut,
+			evenement.date_fin,
+			evenement.heure_debut,
+			evenement.heure_fin,
+			evenement.lieu,
+			evenement.description,
+			evenement.type_evenement_id,
+			beneficiaireId,
+			personneId,
+		],
+	);
+	return rows[0];
+};

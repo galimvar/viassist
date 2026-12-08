@@ -50,3 +50,192 @@ GET {{baseUrl}}/beneficiaires/1/agenda/semaine
 
 ### 12. Déconnexion - renvoie 204
 POST {{baseUrl}}/auth/deconnexion
+
+### 13. Déconnexion (repartir d'un état propre) - renvoie 204
+POST {{baseUrl}}/auth/deconnexion
+
+### 14. Créer sans être connecté - renvoie 401
+POST {{baseUrl}}/beneficiaires/1/agenda/evenements
+Content-Type: application/json
+
+{
+    "intitule": "Kiné",
+    "date_debut": "2026-12-15",
+    "heure_debut": "10:00",
+    "heure_fin": "11:00",
+    "lieu": "à domicile",
+    "type_evenement_id": 2
+}
+
+### 15. Connexion de Sophie (admin chez Marguerite, proche chez Georges) - renvoie 200
+POST {{baseUrl}}/auth/connexion
+Content-Type: application/json
+
+{
+    "mail":"sophie.martin@example.com",
+    "mot_de_passe":"Motdepasse1!"
+}
+
+### 16. RDV valide chez Marguerite, sans date_fin - renvoie 201, date_fin = date_debut
+POST {{baseUrl}}/beneficiaires/1/agenda/evenements
+Content-Type: application/json
+
+{
+    "intitule": "Séance de kiné",
+    "date_debut": "2026-12-15",
+    "heure_debut": "10:00",
+    "heure_fin": "11:00",
+    "lieu": "à domicile",
+    "description": "Rééducation à la marche",
+    "type_evenement_id": 2
+}
+
+### 17. RDV sur plusieurs jours, sans description - renvoie 201, description null
+POST {{baseUrl}}/beneficiaires/1/agenda/evenements
+Content-Type: application/json
+
+{
+    "intitule": "Hospitalisation",
+    "date_debut": "2026-12-16",
+    "date_fin": "2026-12-18",
+    "heure_debut": "08:00",
+    "heure_fin": "18:00",
+    "lieu": "à l'extérieur",
+    "type_evenement_id": 1
+}
+
+### 18. RDV chez Georges, où Sophie est proche - renvoie 201 (PROCHE autorisé)
+POST {{baseUrl}}/beneficiaires/2/agenda/evenements
+Content-Type: application/json
+
+{
+    "intitule": "Visite de Sophie",
+    "date_debut": "2026-12-15",
+    "heure_debut": "15:00",
+    "heure_fin": "17:00",
+    "lieu": "à domicile",
+    "type_evenement_id": 5
+}
+
+### 19. Vérifier que les RDV apparaissent - renvoie 200 (decalage=1 = mois prochain : à adapter selon la date du jour)
+GET {{baseUrl}}/beneficiaires/1/agenda/mois?decalage=1
+
+### 20. Body vide - renvoie 422, une erreur par champ obligatoire
+POST {{baseUrl}}/beneficiaires/1/agenda/evenements
+Content-Type: application/json
+
+{}
+
+### 21. type_evenement_id en texte - renvoie 422 sur type_evenement_id
+POST {{baseUrl}}/beneficiaires/1/agenda/evenements
+Content-Type: application/json
+
+{
+    "intitule": "Kiné",
+    "date_debut": "2026-12-15",
+    "heure_debut": "10:00",
+    "heure_fin": "11:00",
+    "lieu": "à domicile",
+    "type_evenement_id": "2"
+}
+
+### 22. Type inexistant - renvoie 422 « Ce type d'événement n'existe pas »
+POST {{baseUrl}}/beneficiaires/1/agenda/evenements
+Content-Type: application/json
+
+{
+    "intitule": "Kiné",
+    "date_debut": "2026-12-15",
+    "heure_debut": "10:00",
+    "heure_fin": "11:00",
+    "lieu": "à domicile",
+    "type_evenement_id": 99
+}
+
+### 23. Date de fin avant la date de début - renvoie 422 sur date_fin
+POST {{baseUrl}}/beneficiaires/1/agenda/evenements
+Content-Type: application/json
+
+{
+    "intitule": "Kiné",
+    "date_debut": "2026-12-15",
+    "date_fin": "2026-12-10",
+    "heure_debut": "10:00",
+    "heure_fin": "11:00",
+    "lieu": "à domicile",
+    "type_evenement_id": 2
+}
+
+### 24. Même jour, heure de fin avant l'heure de début - renvoie 422 sur heure_fin
+POST {{baseUrl}}/beneficiaires/1/agenda/evenements
+Content-Type: application/json
+
+{
+    "intitule": "Kiné",
+    "date_debut": "2026-12-15",
+    "heure_debut": "11:00",
+    "heure_fin": "10:00",
+    "lieu": "à domicile",
+    "type_evenement_id": 2
+}
+
+### 25. Date inexistante (30 février), heure et lieu invalides - renvoie 422 sur date_debut, heure_debut, lieu
+POST {{baseUrl}}/beneficiaires/1/agenda/evenements
+Content-Type: application/json
+
+{
+    "intitule": "Kiné",
+    "date_debut": "2026-02-30",
+    "heure_debut": "25:00",
+    "heure_fin": "11:00",
+    "lieu": "au parc",
+    "type_evenement_id": 2
+}
+
+### 26. JSON mal formé (virgule en trop) - renvoie 400
+POST {{baseUrl}}/beneficiaires/1/agenda/evenements
+Content-Type: application/json
+
+{
+    "intitule": "Kiné",
+}
+
+### 27. Bénéficiaire que Sophie n'accompagne pas - renvoie 404
+POST {{baseUrl}}/beneficiaires/999/agenda/evenements
+Content-Type: application/json
+
+{
+    "intitule": "Kiné",
+    "date_debut": "2026-12-15",
+    "heure_debut": "10:00",
+    "heure_fin": "11:00",
+    "lieu": "à domicile",
+    "type_evenement_id": 2
+}
+
+# ---------------------------------------------------------------- Rôles sans droit de création
+
+### 28. Connexion d'Odile (invitée chez Marguerite) - renvoie 200
+POST {{baseUrl}}/auth/connexion
+Content-Type: application/json
+
+{
+    "mail":"odile.brunet@example.com",
+    "mot_de_passe":"Motdepasse1!"
+}
+
+### 29. Créer en tant qu'invitée - renvoie 403
+POST {{baseUrl}}/beneficiaires/1/agenda/evenements
+Content-Type: application/json
+
+{
+    "intitule": "Kiné",
+    "date_debut": "2026-12-15",
+    "heure_debut": "10:00",
+    "heure_fin": "11:00",
+    "lieu": "à domicile",
+    "type_evenement_id": 2
+}
+
+### 30. Déconnexion - renvoie 204
+POST {{baseUrl}}/auth/deconnexion
