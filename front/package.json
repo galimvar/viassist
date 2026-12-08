@@ -1,28 +1,35 @@
 {
-  "name": "viassist",
-  "private": true,
-  "version": "0.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "lint": "oxlint",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "lucide-react": "^1.49.0",
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7",
-    "react-router": "^8.4.0"
-  },
-  "devDependencies": {
-    "@tailwindcss/vite": "^4.3.3",
-    "@types/react": "^19.2.17",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.3",
-    "daisyui": "^5.7.47",
-    "oxlint": "^1.71.0",
-    "tailwindcss": "^4.3.3",
-    "vite": "^8.1.1"
-  }
+	"name": "viassist",
+	"private": true,
+	"version": "0.0.0",
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"build": "vite build",
+		"lint": "eslint .",
+		"format": "prettier --write .",
+		"format:check": "prettier --check .",
+		"preview": "vite preview"
+	},
+	"dependencies": {
+		"lucide-react": "^1.49.0",
+		"react": "^19.2.7",
+		"react-dom": "^19.2.7",
+		"react-router": "^8.4.0"
+	},
+	"devDependencies": {
+		"@eslint/js": "^10.0.1",
+		"@tailwindcss/vite": "^4.3.3",
+		"@types/react": "^19.2.17",
+		"@types/react-dom": "^19.2.3",
+		"@vitejs/plugin-react": "^6.0.3",
+		"daisyui": "^5.7.47",
+		"eslint": "^10.16.0",
+		"eslint-config-prettier": "^10.1.9",
+		"eslint-plugin-react-hooks": "^7.1.1",
+		"globals": "^17.15.0",
+		"prettier": "^3.10.1",
+		"tailwindcss": "^4.3.3",
+		"vite": "^8.1.1"
+	}
 }
