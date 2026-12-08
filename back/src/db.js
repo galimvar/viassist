@@ -1,5 +1,5 @@
 import pg from 'pg';
-import 'dotenv/config';
+// Variables chargées et vérifiées par env.js, importé en premier par server.js
 
 const { Pool } = pg;
 
