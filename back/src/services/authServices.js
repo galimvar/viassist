@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import * as Personne from '../models/PersonneModels.js';
@@ -6,6 +7,10 @@ import { ErreurHttp } from '../erreurs.js';
 const COUT_HASH = 10; // plus c'est haut, plus c'est lent (et sûr)
 const DUREE_SESSION = '2h';
 const LONGUEUR_MIN_MOT_DE_PASSE = 8;
+
+// F2 : hash comparé quand le compte n'existe pas (ou n'a pas de hash), pour que la réponse prenne
+// le même temps. Même coût que les vrais hash ; mot de passe aléatoire, donc inconnu de tous.
+const HASH_FACTICE = bcrypt.hashSync(randomUUID(), COUT_HASH);
 
 const validerInscription = (mot_de_passe) => {
 	const erreurs = {};
@@ -49,17 +54,14 @@ export async function inscrire({ nom, prenom, date_naissance, mail, mot_de_passe
 
 export async function connecter({ mail, mot_de_passe }) {
 	const personne = await Personne.trouverParMail(mail);
-	if (!personne) {
-		throw new ErreurHttp(404, 'mail ou mot de passe incorrect');
-	}
-	// Même message que le mail existe ou non : on ne dit pas quels mails sont inscrits
-	const correct =
-		personne?.mot_de_passe_hash &&
-		(await bcrypt.compare(mot_de_passe, personne.mot_de_passe_hash));
-	if (!correct) {
+
+	// F2 : même réponse et même durée, que le mail existe ou non. bcrypt tourne TOUJOURS
+	// (sur le hash factice si besoin), et c'est l'absence de compte qui décide du refus.
+	const hash = personne?.mot_de_passe_hash ?? HASH_FACTICE;
+	const correct = await bcrypt.compare(mot_de_passe, hash);
+	if (!personne?.mot_de_passe_hash || !correct) {
 		throw new ErreurHttp(401, 'mail ou mot de passe incorrect');
 	}
-
 	// Pas de rôle dans le token : il dépend du bénéficiaire (ADR 006), il est lu en base à chaque requête
 	const token = jwt.sign({ sub: personne.id }, process.env.JWT_SECRET, {
 		expiresIn: DUREE_SESSION,

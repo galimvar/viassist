@@ -1,17 +1,9 @@
 import AgendaDay from '../components/AgendaDay';
 import AgendaWeek from '../components/AgendaWeek';
 import AgendaMonth from '../components/AgendaMonth';
-import { useState, useEffect } from 'react';
-import {
-	ChevronRight,
-	ChevronLeft,
-	CalendarPlus,
-	TriangleAlert,
-	OctagonAlert,
-	SquareExclamationPoint,
-	Menu,
-} from 'lucide-react';
 import EventCreation from '../components/EventCreation.jsx';
+import { useState } from 'react';
+import { ChevronRight, ChevronLeft, CalendarPlus, Menu } from 'lucide-react';
 
 const Agenda = () => {
 	const [displayChoice, setDisplayChoice] = useState('Jour');
@@ -111,13 +103,13 @@ const Agenda = () => {
 					id="agendaImport"
 					className="justify-items-center row-start-3 align-start lg:h-[66dvh] lg:w-full w-[90dvw] mx-auto"
 				>
-					{displayChoice == 'Jour' && (
+					{displayChoice === 'Jour' && (
 						<AgendaDay decalage={decalage} dateFormat={setDate} />
 					)}
-					{displayChoice == 'Semaine' && (
+					{displayChoice === 'Semaine' && (
 						<AgendaWeek decalage={decalage} dateFormat={setDate} />
 					)}
-					{displayChoice == 'Mois' && (
+					{displayChoice === 'Mois' && (
 						<AgendaMonth decalage={decalage} dateFormat={setDate} />
 					)}
 				</article>

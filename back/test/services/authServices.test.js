@@ -95,35 +95,26 @@ describe('connecter', () => {
 		expect(personne).not.toHaveProperty('mot_de_passe_hash');
 	});
 
+	// ---------- F2 : rien ne distingue un compte inexistant d'un mauvais mot de passe ----------
+	// Même code, même message, et bcrypt tourne dans tous les cas (donc même temps de réponse).
+	// (trouverParMail mocké renvoie undefined par défaut = mail inconnu)
 	it.each([
 		['le mot de passe est faux', SOPHIE, 'PasLeBon1!'],
+		['le mail est inconnu', undefined, MOT_DE_PASSE],
 		['le compte n’a pas de hash en base', { ...SOPHIE, mot_de_passe_hash: null }, MOT_DE_PASSE],
-	])('401 si %s', async (_cas, enBase, mot_de_passe) => {
-		Personne.trouverParMail.mockResolvedValue(enBase);
+	])(
+		'401 « mail ou mot de passe incorrect » si %s, après un bcrypt.compare',
+		async (_cas, enBase, mot_de_passe) => {
+			Personne.trouverParMail.mockResolvedValue(enBase);
+			const compare = vi.spyOn(bcrypt, 'compare');
 
-		await echoueAvec(connexion(mot_de_passe), 401);
-	});
-
-	// ---------- Faille F2 : un mail inconnu se distingue d'un mauvais mot de passe ----------
-	// ACTUEL : 404 et réponse immédiate (pas de bcrypt) → on peut savoir quels mails sont inscrits.
-	// (trouverParMail mocké renvoie undefined = mail inconnu)
-	it('[actuel, faille F2] mail inconnu → 404', async () => {
-		await echoueAvec(connexion(MOT_DE_PASSE, 'inconnu@example.com'), 404);
-	});
-
-	// ATTENDU après le fix. it.fails : vert tant que la faille existe, ROUGE une fois corrigée
-	// → c'est le signal pour remplacer it.fails par it (et supprimer le test « actuel » au-dessus).
-	it.fails('[attendu, F2] mail inconnu → 401, comme un mauvais mot de passe', async () => {
-		await echoueAvec(connexion(MOT_DE_PASSE, 'unknown@example.com'), 401);
-	});
-
-	it.fails('[attendu, F2] bcrypt.compare est appelé même si le mail est inconnu', async () => {
-		const compare = vi.spyOn(bcrypt, 'compare');
-
-		await connexion(MOT_DE_PASSE, 'inconnu@example.com').catch(() => {});
-
-		expect(compare).toHaveBeenCalled();
-	});
+			await expect(connexion(mot_de_passe)).rejects.toMatchObject({
+				status: 401,
+				message: 'mail ou mot de passe incorrect',
+			});
+			expect(compare).toHaveBeenCalledOnce();
+		},
+	);
 });
 
 describe('profil', () => {
