@@ -1,0 +1,43 @@
+# Dependabot : ouvre des PR de mise à jour des dépendances (routine décrite dans SECURITY.md).
+# Les PR ciblent dev (Gitflow, CONTRIBUTING.md) et passent par la CI comme les autres.
+version: 2
+updates:
+  - package-ecosystem: 'npm'
+    directory: '/back'
+    target-branch: 'dev'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      timezone: 'Europe/Paris'
+    # une seule PR pour toutes les mises à jour mineures et correctifs : moins de bruit
+    groups:
+      back-minor-patch:
+        update-types: ['minor', 'patch']
+    commit-message:
+      prefix: 'chore(deps)'
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: 'npm'
+    directory: '/front'
+    target-branch: 'dev'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      timezone: 'Europe/Paris'
+    groups:
+      front-minor-patch:
+        update-types: ['minor', 'patch']
+    commit-message:
+      prefix: 'chore(deps)'
+    open-pull-requests-limit: 5
+
+  # Versions des actions utilisées dans .github/workflows (checkout, setup-node…)
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    target-branch: 'dev'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      timezone: 'Europe/Paris'
+    commit-message:
+      prefix: 'chore(ci)'
