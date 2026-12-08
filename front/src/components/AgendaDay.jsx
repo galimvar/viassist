@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { getAgendaDay } from '../api/beneficiaires.js';
 import { useBeneficiaire } from '../context/BeneficiaireContext.jsx';
-import { Stethoscope, HouseHeart, UserRoundGroup } from 'lucide-react';
+import { Stethoscope, HouseHeart, UserRoundGroup, Trash } from 'lucide-react';
 
 // Function to adjust the display of the date. Long : vendredi 20 decembre, short : vendredi 20 dec. .
 const formaterDateLong = (iso) =>
@@ -33,6 +33,8 @@ const HEURES = Array.from({ length: 24 }, (_, i) => i);
 
 //Setup of high for every bloc and separation between lines of agenda background
 const HAUTEUR_HEURES = 3;
+
+const handleDelete = () => {};
 
 const AgendaDay = ({ decalage, dateFormat }) => {
 	const [data, setData] = useState();
@@ -157,16 +159,29 @@ const AgendaDay = ({ decalage, dateFormat }) => {
 							return (
 								// Each event will be displayed as follow
 								<details
-									className={`absolute top-0 inset-x-1 collapse bg-base-100 border border-base-300 w-[55dvw] open:z-10 justify-self-center ${COULEURS[element.type_evenement.intitule] ?? COULEUR_DEFAUT}`}
+									className={`absolute group top-0 inset-x-1 collapse bg-base-100 border border-base-300 w-[55dvw] open:z-10 justify-self-center ${COULEURS[element.type_evenement.intitule] ?? COULEUR_DEFAUT}`}
 									name="my-accordion-det-1"
 									open
 									key={element.id}
 									style={{ transform: `translateY(${y}rem)` }}
 								>
 									{/* Here is the name and time of the event. padEnd is to prevent the minutes to display incorrectly */}
-									<summary className="collapse-title font-semibold text-base">
-										<time>{`${hour}:${String(minute).padEnd(2, '0')}`} </time>
-										<span>{element.intitule}</span>
+									<summary className="collapse-title font-semibold text-base flex items-center justify-between">
+										<div>
+											<time>
+												{`${hour}:${String(minute).padEnd(2, '0')}`}{' '}
+											</time>
+											<span>{element.intitule}</span>
+										</div>
+										<div className="hidden group-open:inline-flex">
+											<button
+												type="button"
+												className="btn btn-square size-8 group-open:inline-flex"
+												aria-label="bouton supprimer"
+											>
+												<Trash color="red" onClick={handleDelete} />
+											</button>
+										</div>
 									</summary>
 
 									{/* Here is the commentary section of each events */}
