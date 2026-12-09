@@ -18,7 +18,7 @@ export default function Inscription() {
 	async function soumettre(e) {
 		e.preventDefault();
 		const newDate = formateDate(dateNaissance);
-		if (motDePasse != motDePasseValidation) {
+		if (motDePasse !== motDePasseValidation) {
 			setErreur('Les mots de passes doivent être identiques');
 			return;
 		}

@@ -150,5 +150,8 @@ jobs:
       - name: ❌ Lancer le Linter
         run: npm run lint
 
+      - name: 🎨 Vérifier le formatage (Prettier)
+        run: npm run format:check
+
       - name: 🏗️ Build de production
         run: npm run build

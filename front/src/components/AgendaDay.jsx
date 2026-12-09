@@ -60,10 +60,10 @@ const AgendaDay = ({ decalage, dateFormat }) => {
 			</div>
 		);
 
-	let statsTypeEvents = { medical: 0, intervention: 0, family: 0 };
+	const statsTypeEvents = { medical: 0, intervention: 0, family: 0 };
 	const days = Object.keys(data);
 	for (let i = 0; i < days.length; i++) {
-		for (let event of data[days[i]]) {
+		for (const event of data[days[i]]) {
 			if (
 				event.type_evenement.intitule.toLowerCase() === 'paramédical' ||
 				event.type_evenement.intitule.toLowerCase() === 'médical'

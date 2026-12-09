@@ -8,7 +8,15 @@ import * as AgendaController from '../controllers/agendaControllers.js';
 export const agendaRoute = Router({ mergeParams: true });
 
 const ROLES_AGENDA = [ROLES.ADMIN, ROLES.PROCHE, ROLES.BENEFICIAIRE];
+const ROLES_CREATION_EVENEMENT = [ROLES.ADMIN, ROLES.PROCHE];
 
 agendaRoute.get('/jour', auth, exigerRoleSur(...ROLES_AGENDA), AgendaController.getDay);
 agendaRoute.get('/semaine', auth, exigerRoleSur(...ROLES_AGENDA), AgendaController.getWeek);
 agendaRoute.get('/mois', auth, exigerRoleSur(...ROLES_AGENDA), AgendaController.getMonth);
+
+agendaRoute.post(
+	'/evenements',
+	auth,
+	exigerRoleSur(...ROLES_CREATION_EVENEMENT),
+	AgendaController.createEvent,
+);
