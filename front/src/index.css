@@ -23,6 +23,172 @@
 	--color-neutral: #a49d99; /* Taupe gris (Neutre / Texte secondaire) */
 }
 
+/* Logo animé (composant LogoGoutte) : une goutte tombe du haut de la fenêtre
+   (--chute, mesurée en JS), s'écrase au bas du texte (squash), puis un jet
+   d'eau remonte et dévoile le logo de bas en haut.
+   Repères : impact à 0,9 s, montée du jet de 1,02 s à 1,82 s.
+   jet, goutte-jet et logo-revele partagent délai, durée de montée (0,8 s) et
+   courbe : la pointe du jet reste alignée sur le bord du logo dévoilé. */
+@theme {
+	--animate-goutte-chute: goutte-chute 1.6s linear both;
+	--animate-onde: onde 0.9s ease-out 0.9s both;
+	--animate-eclaboussure: eclaboussure 0.75s ease-out 0.9s both;
+	--animate-logo-revele: logo-revele 0.8s cubic-bezier(0.2, 0.7, 0.3, 1) 1.02s both;
+	--animate-jet: jet 1.2s linear 1.02s both;
+	--animate-goutte-jet: goutte-jet 1.2s linear 1.02s both;
+	--animate-logo-colonne: logo-colonne 1.8s linear 1.02s both;
+
+	/* Variante « colonne » : le logo monte en colonne fine (8 % de large)
+	   depuis le bas du texte, puis s'élargit à sa taille normale */
+	@keyframes logo-colonne {
+		0% {
+			transform: scale(0.08, 0);
+			opacity: 0;
+			animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+		}
+		1.3% {
+			opacity: 1;
+		}
+		/* 1,56 s : la colonne atteint le haut, avec un léger dépassement */
+		30% {
+			transform: scale(0.08, 1.05);
+		}
+		/* 1,68 s : se pose en hauteur, puis s'élargit lentement (1,14 s) */
+		36.7% {
+			transform: scale(0.08, 1);
+			animation-timing-function: ease-in-out;
+		}
+		/* 2,44 s : léger dépassement en largeur, posé à 2,82 s */
+		79% {
+			transform: scale(1.06, 1);
+		}
+		100% {
+			transform: scale(1);
+			opacity: 1;
+		}
+	}
+
+	/* Chaque keyframe fixe la courbe du segment qui le suit */
+	@keyframes goutte-chute {
+		/* 0 s : en haut de la fenêtre, chute accélérée (gravité) */
+		0% {
+			transform: translateY(var(--chute, -50vh)) scale(1, 1);
+			opacity: 1;
+			animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+		}
+		/* 0,9 s : contact avec le sol, étirée par la vitesse */
+		56% {
+			transform: translateY(0) scale(0.8, 1.3);
+			animation-timing-function: ease-out;
+		}
+		/* 1,02 s : squash */
+		64% {
+			transform: translateY(0) scale(1.7, 0.45);
+			animation-timing-function: ease-in-out;
+		}
+		/* 1,22 s : se reforme en s'étirant vers le haut (stretch) */
+		76% {
+			transform: translateY(0) scale(0.75, 1.35);
+			opacity: 1;
+			animation-timing-function: ease-in;
+		}
+		/* 1,6 s : continue de s'étirer en s'amincissant, absorbée par le logo */
+		100% {
+			transform: translateY(0) scale(0.5, 2.2);
+			opacity: 0;
+		}
+	}
+
+	/* Ellipse qui s'élargit au sol (invisible pendant le délai) */
+	@keyframes onde {
+		0% {
+			transform: scale(0.1);
+			opacity: 0;
+		}
+		10% {
+			transform: scale(0.2);
+			opacity: 0.8;
+		}
+		100% {
+			transform: scale(1);
+			opacity: 0;
+		}
+	}
+
+	/* Arc d'une gouttelette : --dx = écart horizontal, --dy = hauteur du sommet */
+	@keyframes eclaboussure {
+		0% {
+			transform: translate(0, 0) scale(1);
+			opacity: 0;
+		}
+		10% {
+			opacity: 1;
+		}
+		50% {
+			transform: translate(calc(var(--dx) * 0.6), var(--dy)) scale(1);
+			opacity: 1;
+		}
+		100% {
+			transform: translate(var(--dx), 0) scale(0.4);
+			opacity: 0;
+		}
+	}
+
+	/* Le logo se dévoile de bas en haut (masque), sans déformation */
+	@keyframes logo-revele {
+		0% {
+			clip-path: inset(93% 0 0 0);
+			opacity: 0;
+		}
+		2% {
+			opacity: 1;
+		}
+		100% {
+			clip-path: inset(0 0 0 0);
+			opacity: 1;
+		}
+	}
+
+	/* Jet : monte en 0,8 s (66,7 % de 1,2 s) avec la courbe du logo, puis s'efface */
+	@keyframes jet {
+		0% {
+			transform: scaleY(0);
+			opacity: 1;
+			animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+		}
+		66.7% {
+			transform: scaleY(1);
+			opacity: 1;
+			animation-timing-function: ease-out;
+		}
+		100% {
+			transform: scaleY(1);
+			opacity: 0;
+		}
+	}
+
+	/* Goutte au sommet du jet : suit la pointe (top), puis se détache */
+	@keyframes goutte-jet {
+		0% {
+			top: 93%;
+			transform: translateY(0);
+			opacity: 1;
+			animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+		}
+		66.7% {
+			top: 0%;
+			transform: translateY(0);
+			opacity: 1;
+			animation-timing-function: ease-out;
+		}
+		100% {
+			top: 0%;
+			transform: translateY(-10px);
+			opacity: 0;
+		}
+	}
+}
+
 /* Message d'erreur sous un champ (composant Champ) */
 .erreur {
 	color: var(--color-error);
