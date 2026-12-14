@@ -50,6 +50,7 @@ Remplir `back/.env` :
 |---|---|
 | `DATABASE_URL` | `postgresql://viassist_app:MOT_DE_PASSE@localhost:PORT_LOCAL/NAME` : `PORT_LOCAL` et `NAME` viennent de `docker-compose.yml`, le mot de passe est celui de l'utilisateur `viassist_app` (à activer : étape 3 des commentaires de `docker-compose.exemple.yml`) |
 | `JWT_SECRET` | une clé générée avec la commande ci-dessous |
+| `CORS_ORIGIN` | `http://localhost:5173` : l'adresse du front affichée par Vite, sans `/` à la fin |
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"

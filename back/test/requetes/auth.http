@@ -21,6 +21,14 @@ GET http://localhost:3000/health
 ### 0bis. Repartir d'un état propre → 204
 POST {{baseUrl}}/auth/deconnexion
 
+### 0ter. [CSRF] Requête envoyée par un autre site → 403 « Origine non autorisée »
+POST {{baseUrl}}/auth/deconnexion
+Origin: https://pirate.example
+
+### 0quater. [CSRF] Même requête depuis le front (valeur de CORS_ORIGIN) → 204
+POST {{baseUrl}}/auth/deconnexion
+Origin: http://localhost:5173
+
 
 # ---------------------------------------------------------------- INSCRIPTION
 
