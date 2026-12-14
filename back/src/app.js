@@ -13,10 +13,10 @@ export const app = express();
 app.use(express.json()); // lit le corps JSON → req.body
 app.use(cookieParser()); // lit les cookies → req.cookies
 
-// Vérifie que l'API répond et que la base est joignable
-app.get('/', async (req, res) => {
+// Vérifie que l'API répond et que la base est joignable (health check de Render)
+app.get('/health', async (req, res) => {
 	await db.query('SELECT 1');
-	res.json({ api: 'ok', base: 'ok' });
+	res.json({ api: 'ok', database: 'ok' });
 });
 
 app.use('/api/personne', personneRouter);

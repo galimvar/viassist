@@ -8,6 +8,8 @@
 		"test:watch": "vitest",
 		"dev": "nodemon ./src/server.js",
 		"start": "node ./src/server.js",
+		"db:migrate": "node ./scripts/migrate.js",
+		"db:migrate:prod": "node --env-file=.env.production ./scripts/migrate.js",
 		"lint": "eslint .",
 		"format": "prettier --write .",
 		"format:check": "prettier --check ."
