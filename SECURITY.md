@@ -33,7 +33,7 @@ Condition de sortie : dès qu'une version de `nodemon` dépend d'un `minimatch` 
 
 ### Dépendances supprimées
 
-- `cors` (back) : installée mais montée nulle part. La garder invitait à la brancher au déploiement avec `cors({ origin: true, credentials: true })`, configuration courante des tutoriels qui laisserait n'importe quel site lire les réponses de l'API avec le cookie de la personne connectée (constat 3.3 de `docs/audit-securite.md`). **Réinstallée le 2026-12-14** pour le déploiement sur Render, où le front et l'API sont sur deux domaines. Elle n'autorise que l'origine exacte du front, lue dans `CORS_ORIGIN` : ne jamais la remplacer par `origin: true` ni `*`.
+- `cors` (back) : installée mais montée nulle part. La garder invitait à la brancher au déploiement avec `cors({ origin: true, credentials: true })`, configuration courante des tutoriels qui laisserait n'importe quel site lire les réponses de l'API avec le cookie de la personne connectée (constat 3.3 de `docs/audit-securite.md`). Si le front et l'API doivent un jour être sur deux domaines, on la réinstallera en n'autorisant que l'origine exacte du front.
 - `morgan` (back) : installée mais montée nulle part. Un logger de requêtes écrit les URL complètes, et dans Vi'Assist elles contiennent des identifiants de bénéficiaires et des paramètres liés à leur santé (`/api/beneficiaires/1/messages?date=…`). Le brancher sans réfléchir à ce qu'il écrit et à qui lit les logs créerait une copie de données de santé hors de la base. Chaque dépendance inutile est aussi du code tiers à surveiller pour rien.
 
 ### Faux positifs de `depcheck`
