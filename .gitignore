@@ -23,6 +23,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+# .env, .env.production… : des secrets. Seul le modèle .env.exemple est versionné.
 .env
+.env.*
+!.env.exemple
 docker-compose.yml
 CLAUDE.local.md
