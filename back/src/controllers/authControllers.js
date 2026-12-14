@@ -2,8 +2,20 @@ import * as authService from '../services/authServices.js';
 import { ErreurHttp } from '../erreurs.js';
 
 const FORMAT_MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const FORMAT_DATE_NAISSANCE = /^\d{4}\/\d{2}\/\d{2}$/m;
+// Sans drapeau m : ^ et $ encadrent TOUTE la chaîne (avec m, une seule ligne valide suffirait)
+const FORMAT_DATE_NAISSANCE = /^\d{4}\/\d{2}\/\d{2}$/;
 const DUREE_COOKIE_MS = 2 * 60 * 60 * 1000; // 2 h, comme le token
+
+const EN_PRODUCTION = process.env.NODE_ENV === 'production';
+
+// Les mêmes options pour créer et pour effacer le cookie, sinon le navigateur refuse de l'effacer.
+// En production, le front et l'API sont sur deux domaines : seul 'none' laisse le cookie partir, et
+// il exige secure (HTTPS). La protection CSRF que donnait 'lax' vient de middlewares/origine.js.
+const OPTIONS_COOKIE = {
+	httpOnly: true,
+	sameSite: EN_PRODUCTION ? 'none' : 'lax',
+	secure: EN_PRODUCTION,
+};
 
 // ---------- Validation : la forme des données, avant toute règle métier ----------
 function validerInscription({ nom, prenom, mail, date_naissance }) {
@@ -75,21 +87,12 @@ export async function connexion(req, res) {
 	});
 
 	// Le token voyage dans un cookie httpOnly : le JavaScript du navigateur ne peut pas le lire
-	res.cookie('token', token, {
-		httpOnly: true,
-		sameSite: 'lax',
-		secure: process.env.NODE_ENV === 'production',
-		maxAge: DUREE_COOKIE_MS,
-	});
+	res.cookie('token', token, { ...OPTIONS_COOKIE, maxAge: DUREE_COOKIE_MS });
 	res.json({ personne });
 }
 
 export async function deconnexion(req, res) {
-	res.clearCookie('token', {
-		httpOnly: true,
-		sameSite: 'lax',
-		secure: process.env.NODE_ENV === 'production',
-	});
+	res.clearCookie('token', OPTIONS_COOKIE);
 	res.status(204).end();
 }
 

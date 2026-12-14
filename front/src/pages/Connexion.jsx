@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import { useAuth } from '../context/AuthContext.jsx';
 import ChampModifier from '../components/ChampModifier.jsx';
 import { CircleX } from 'lucide-react';
-import logo from '../../../conception/visuals_references/logo/logo2.png';
+import LogoGoutte from '../components/LogoGoutte.jsx';
 
 export default function Connexion() {
 	const { connexion } = useAuth();
@@ -28,7 +28,7 @@ export default function Connexion() {
 				className="card bg-base-100 w-full max-w-xs mx-auto mt-12 shadow-lg"
 			>
 				<div className="card-body items-center text-center">
-					<img src={logo} alt="logo Vi'assist" width={160} />
+					<LogoGoutte variante="colonne" />
 					<h2 className="card-title">Connexion à votre compte</h2>
 					<p className="text-xs text-base-content/60">Bienvenue sur Vi'Assist !</p>
 

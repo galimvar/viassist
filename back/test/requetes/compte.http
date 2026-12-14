@@ -35,7 +35,7 @@ Content-Type: application/json
     "mot_de_passe": "Motdepasse1!"
 }
 
-### 3. Lire mon compte → 200 avec id, nom, prénom, date, mail, téléphone, rôle (jamais le hash)
+### 3. Lire mon compte → 200 avec id, nom, prénom, date, mail, téléphone (ni hash, ni rôle : il dépend du bénéficiaire)
 GET {{baseUrl}}/auth/moi
 
 
@@ -148,5 +148,45 @@ Content-Type: application/json
 {
     "mail": "sophie.martin@example.com",
     "mot_de_passe": "NouveauMdp2!"
+}
+
+### 12. Remettre l'ancien mot de passe → 200 (le fichier peut être relancé, et le seed reste cohérent)
+PATCH {{baseUrl}}/personne/modifierMoi
+Content-Type: application/json
+
+{
+    "nom": "Martin",
+    "prenom": "Sophie",
+    "mail": "sophie.martin@example.com",
+    "date_naissance": "1968/09/02",
+    "ancien_mot_de_passe": "NouveauMdp2!",
+    "nouveau_mot_de_passe": "Motdepasse1!",
+    "confirmation_mot_de_passe": "Motdepasse1!"
+}
+
+
+# ---------------------------------------------------------------- SÉCURITÉ
+
+### 13. "id": 1 dans le corps est ignoré → 200 et id = 2 : on modifie toujours SON compte (id lu dans le token)
+PATCH {{baseUrl}}/personne/modifierMoi
+Content-Type: application/json
+
+{
+    "id": 1,
+    "nom": "Martin",
+    "prenom": "Sophie",
+    "mail": "sophie.martin@example.com",
+    "date_naissance": "1968/09/02"
+}
+
+### 14. Date invalide → actuel 500 / attendu 422 (modifierMoi ne vérifie que la longueur de la date)
+PATCH {{baseUrl}}/personne/modifierMoi
+Content-Type: application/json
+
+{
+    "nom": "Martin",
+    "prenom": "Sophie",
+    "mail": "sophie.martin@example.com",
+    "date_naissance": "abc"
 }
 

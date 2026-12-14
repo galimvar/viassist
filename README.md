@@ -48,11 +48,9 @@ Remplir `back/.env` :
 
 | Variable | Valeur |
 |---|---|
-| `PORT` | `3000` : c'est le port vers lequel le front redirige les appels `/api` |
-| `DB_HOST` | `localhost` |
-| `DB_PORT` | le `PORT_LOCAL` choisi dans `docker-compose.yml` |
-| `DB_USER`, `DB_PASSWORD`, `DB_NAME` | les mêmes valeurs que dans `docker-compose.yml` |
+| `DATABASE_URL` | `postgresql://viassist_app:MOT_DE_PASSE@localhost:PORT_LOCAL/NAME` : `PORT_LOCAL` et `NAME` viennent de `docker-compose.yml`, le mot de passe est celui de l'utilisateur `viassist_app` (à activer : étape 3 des commentaires de `docker-compose.exemple.yml`) |
 | `JWT_SECRET` | une clé générée avec la commande ci-dessous |
+| `CORS_ORIGIN` | `http://localhost:5173` : l'adresse du front affichée par Vite, sans `/` à la fin |
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
@@ -64,7 +62,7 @@ Puis lancer l'API :
 npm run dev
 ```
 
-Le terminal affiche `Serveur démarré sur http://localhost:3000`.
+Le terminal affiche `API listening on port 3000`. Le port peut être changé avec la variable `PORT`, mais le front attend l'API sur le port 3000.
 
 ### 4. Lancer le front
 
@@ -83,11 +81,13 @@ Ouvrir l'adresse affichée par Vite (en général http://localhost:5173). L'API 
 | Dossier | Commande | Effet |
 |---|---|---|
 | `back` | `npm run dev` | Lance l'API avec rechargement automatique (nodemon) |
+| `back` | `npm run db:migrate:prod` | Applique les nouvelles migrations à la base de production (`back/.env.production`) |
 | `back` | `npm run lint` | Vérifie le code avec ESLint |
 | `back` | `npm run format` / `npm run format:check` | Reformate / vérifie le formatage avec Prettier |
 | `front` | `npm run dev` | Lance le serveur de développement Vite |
 | `front` | `npm run build` | Construit la version de production |
-| `front` | `npm run lint` | Vérifie le code avec oxlint |
+| `front` | `npm run lint` | Vérifie le code avec ESLint |
+| `front` | `npm run format` / `npm run format:check` | Reformate / vérifie le formatage avec Prettier |
 
 Les requêtes de test de l'API sont dans `back/test/requetes/*.http`. Elles s'exécutent avec l'extension VS Code [REST Client](https://marketplace.visualstudio.com/items?itemName=humao.rest-client), en commençant par `auth.http` pour se connecter.
 

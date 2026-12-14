@@ -50,3 +50,15 @@ Content-Type: application/json
 
 ### 6. Déconnexion → 204
 POST {{baseUrl}}/auth/deconnexion
+
+### 7. [F3] Ancien doublon de /auth/inscription → 404 (route supprimée : une seule porte d'inscription)
+POST {{baseUrl}}/personne/inscription
+Content-Type: application/json
+
+{
+    "nom": "Doublon",
+    "prenom": "Route",
+    "date_naissance": "1990-01-01",
+    "mail": "test.f3.{{$timestamp}}@example.com",
+    "mot_de_passe": "Prout!1234"
+}
