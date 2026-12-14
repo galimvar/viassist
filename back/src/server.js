@@ -2,6 +2,9 @@
 import './env.js';
 import { app } from './app.js';
 
-app.listen(process.env.PORT, () => {
-	console.log(`Serveur démarré sur http://localhost:${process.env.PORT}`);
+// Render impose son port via PORT ; 3000 en local (cible du proxy Vite)
+const port = process.env.PORT ?? 3000;
+
+app.listen(port, () => {
+	console.log(`API listening on port ${port}`);
 });
