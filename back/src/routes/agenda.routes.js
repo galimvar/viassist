@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { ROLES } from '../constantes/roles.js';
 import { auth, exigerRoleSur } from '../middlewares/auth.js';
-import * as AgendaController from '../controllers/agendaControllers.js';
+import * as AgendaController from '../controllers/agenda.controllers.js';
 
 // Monté sous /api/beneficiaires/:beneficiaireId/agenda
 // mergeParams : sans lui, req.params.beneficiaireId (défini par le routeur parent) serait vide ici

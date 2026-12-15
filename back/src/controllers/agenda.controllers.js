@@ -1,4 +1,4 @@
-import * as AgendaService from '../services/agendaServices.js';
+import * as AgendaService from '../services/agenda.services.js';
 import { ErreurHttp } from '../erreurs.js';
 
 const FORMAT_DATE = /^\d{4}-\d{2}-\d{2}$/;

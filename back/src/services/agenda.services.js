@@ -1,4 +1,4 @@
-import * as AgendaModels from '../models/AgendaModels.js';
+import * as AgendaModels from '../models/agenda.models.js';
 import { ErreurHttp } from '../erreurs.js';
 
 export const dayRequest = async (decalage, beneficiaireId) => {

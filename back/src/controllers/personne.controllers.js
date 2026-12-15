@@ -1,4 +1,4 @@
-import * as personneService from '../services/personneServices.js';
+import * as personneService from '../services/personne.services.js';
 import { ErreurHttp } from '../erreurs.js';
 
 const FORMAT_MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
