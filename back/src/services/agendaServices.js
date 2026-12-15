@@ -1,5 +1,6 @@
 import * as AgendaModels from '../models/AgendaModels.js';
 import { ErreurHttp } from '../erreurs.js';
+import { ROLES } from '../constantes/roles.js';
 
 export const dayRequest = async (decalage, beneficiaireId) => {
 	const day = await AgendaModels.dayQuery(decalage, beneficiaireId);
@@ -39,4 +40,21 @@ export const createEvent = async (evenement, beneficiaireId, personneId) => {
 	}
 
 	return AgendaModels.createEvents(evenement, beneficiaireId, personneId);
+};
+
+export const deleteEvent = async (eventId, beneficiaireId, role, personneId) => {
+	const evenement = await AgendaModels.checkEvent(eventId, beneficiaireId);
+
+	if (!evenement) {
+		throw new ErreurHttp(404, 'Événement introuvable');
+	}
+
+	const estAdmin = role === ROLES.ADMIN;
+	const estCreateur = Number(evenement.personne_id) === Number(personneId);
+
+	if (!(estAdmin || estCreateur)) {
+		throw new ErreurHttp(403, "Vous n'êtes pas autorisé à supprimer cet événement");
+	}
+
+	await AgendaModels.deleteEvent(eventId, beneficiaireId);
 };
