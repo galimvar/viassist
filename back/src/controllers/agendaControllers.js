@@ -118,3 +118,17 @@ export const createEvent = async (req, res) => {
 	);
 	res.status(201).json({ evenement });
 };
+
+export const deleteEvent = async (req, res) => {
+	const eventId = Number(req.params.eventId);
+	if (!Number.isInteger(eventId) || eventId <= 0) {
+		throw new ErreurHttp(404, 'Événement introuvable');
+	}
+
+	const { beneficiaireId, role } = req.acces;
+	const personneId = req.personne.id;
+
+	await AgendaService.deleteEvent(eventId, beneficiaireId, role, personneId);
+
+	res.status(204).end();
+};
