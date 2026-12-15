@@ -239,3 +239,84 @@ Content-Type: application/json
 
 ### 30. Déconnexion - renvoie 204
 POST {{baseUrl}}/auth/deconnexion
+
+# ---------------------------------------------------------------- SUPPRESSION
+
+### S1. Connexion de Sophie (admin chez Marguerite, proche chez Georges) - renvoie 200
+POST {{baseUrl}}/auth/connexion
+Content-Type: application/json
+
+{
+    "mail":"sophie.martin@example.com",
+    "mot_de_passe":"Motdepasse1!"
+}
+
+### S2. Créer un événement à supprimer chez Marguerite - renvoie 201 (noter l'id de la réponse)
+POST {{baseUrl}}/beneficiaires/1/agenda/evenements
+Content-Type: application/json
+
+{
+    "intitule": "À supprimer",
+    "date_debut": "2026-12-20",
+    "heure_debut": "10:00",
+    "heure_fin": "11:00",
+    "lieu": "à domicile",
+    "type_evenement_id": 2
+}
+
+### S3. Supprimer cet événement - renvoie 204
+DELETE {{baseUrl}}/beneficiaires/1/agenda/evenements/1381
+
+### S4. Le supprimer une deuxième fois - renvoie 404 (il n'existe plus)
+DELETE {{baseUrl}}/beneficiaires/1/agenda/evenements/1381
+
+### S5. Identifiant invalide - renvoie 404 (et surtout pas 500)
+DELETE {{baseUrl}}/beneficiaires/1/agenda/evenements/abc
+
+### S6. Un événement de Georges, mais demandé chez Marguerite - renvoie 404 (filtre beneficiaire_id)
+DELETE {{baseUrl}}/beneficiaires/1/agenda/evenements/1382
+
+### S7. Sophie, simple proche chez Georges, supprime un événement qui n'est pas le sien - renvoie 403
+DELETE {{baseUrl}}/beneficiaires/2/agenda/evenements/1382
+
+
+
+### S8. Connexion de Paul (admin chez Georges) - renvoie 200
+POST {{baseUrl}}/auth/connexion
+Content-Type: application/json
+
+{
+    "mail":"paul.martin@example.com",
+    "mot_de_passe":"Motdepasse1!"
+}
+
+### S9. Paul crée un événement chez Georges - renvoie 201 (noter l'id)
+POST {{baseUrl}}/beneficiaires/2/agenda/evenements
+Content-Type: application/json
+
+{
+    "intitule": "RDV posé par Paul",
+    "date_debut": "2026-12-21",
+    "heure_debut": "10:00",
+    "heure_fin": "11:00",
+    "lieu": "à domicile",
+    "type_evenement_id": 1
+}
+
+### S10. Déconnexion de Paul - renvoie 204
+POST {{baseUrl}}/auth/deconnexion
+
+### S11. Reconnexion de Sophie - renvoie 200
+POST {{baseUrl}}/auth/connexion
+Content-Type: application/json
+
+{
+    "mail":"sophie.martin@example.com",
+    "mot_de_passe":"Motdepasse1!"
+}
+
+### S12. Événement de Paul (Georges) demandé via l'agenda de Marguerite - renvoie 404 - ajouter l'id de l'event creer
+DELETE {{baseUrl}}/beneficiaires/1/agenda/evenements/1386
+
+### S13. Sophie, simple proche chez Georges, supprime l'événement de Paul - renvoie 403 - ajouter l'id de l'event creer
+DELETE {{baseUrl}}/beneficiaires/2/agenda/evenements/1386
