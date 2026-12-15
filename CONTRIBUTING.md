@@ -158,18 +158,18 @@ Une tâche passe en **Done** dans Linear lorsque :
 
 ### Nommage
 
-| Élément                            | Convention                     | Exemple                                             |
-| ---------------------------------- | ------------------------------ | --------------------------------------------------- |
-| Variables, fonctions               | camelCase                      | `appointmentList`, `getUserById`                    |
-| Booléens                           | préfixe `is` / `has`           | `isRecurring`, `hasAccess`                          |
-| Constantes globales                | UPPER_SNAKE_CASE               | `MAX_DAILY_APPOINTMENTS`                            |
-| Composants React (et leur fichier) | PascalCase                     | `AppointmentCard.jsx`                               |
-| Hooks                              | `use` + camelCase              | `useAppointments.js`                                |
-| Fichiers du back                   | `name.layer.js`, en kebab-case | `log-entry.controller.js`, `appointment.service.js` |
-| Autres fichiers et dossiers        | kebab-case                     | `date-utils.js`, `user-roles/`                      |
-| Tables et colonnes SQL             | snake_case, tables au pluriel  | `appointments`, `created_at`, `user_id`             |
-| Routes de l'API                    | kebab-case, noms au pluriel    | `/api/appointments`, `/api/log-entries`             |
-| Variables d'environnement          | UPPER_SNAKE_CASE               | `DATABASE_URL`                                      |
+| Élément                            | Convention                                           | Exemple                                          |
+| ---------------------------------- | ---------------------------------------------------- | ------------------------------------------------ |
+| Variables, fonctions               | camelCase                                            | `appointmentList`, `getUserById`                 |
+| Booléens                           | préfixe `is` / `has`                                 | `isRecurring`, `hasAccess`                       |
+| Constantes globales                | UPPER_SNAKE_CASE                                     | `MAX_DAILY_APPOINTMENTS`                         |
+| Composants React (et leur fichier) | PascalCase                                           | `AppointmentCard.jsx`                            |
+| Hooks                              | `use` + camelCase                                    | `useAppointments.js`                             |
+| Fichiers du back                   | kebab-case, `ressource.couche.js` (couche = dossier) | `agenda.controllers.js`, `log-entry.services.js` |
+| Autres fichiers et dossiers        | kebab-case                                           | `date-utils.js`, `user-roles/`                   |
+| Tables et colonnes SQL             | snake_case, tables au pluriel                        | `appointments`, `created_at`, `user_id`          |
+| Routes de l'API                    | kebab-case, noms au pluriel                          | `/api/appointments`, `/api/log-entries`          |
+| Variables d'environnement          | UPPER_SNAKE_CASE                                     | `DATABASE_URL`                                   |
 
 ### ESLint et Prettier
 

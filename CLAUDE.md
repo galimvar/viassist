@@ -54,4 +54,5 @@ Couches strictes, une ressource = un fichier par couche :
 - Gitflow : branches `feature/…`, `fix/…`, etc. créées depuis `dev`, PR vers `dev` (jamais de push sur `dev` ni `main`).
 - Conventional Commits en anglais, à l'impératif, en minuscules, 72 caractères max : `feat(back): add …`.
 - Avant une PR : `npm run lint` et `npm run format`. Ne pas modifier la config ESLint/Prettier sans en parler à l'équipe.
-- Écart connu : CONTRIBUTING demande du code en anglais et des fichiers `name.layer.js`, mais le code existant utilise des noms français et `agendaControllers.js`. Suivre le style des fichiers voisins.
+- Fichiers du back : `ressource.couche.js` en kebab-case, couche = nom du dossier (`agenda.controllers.js`, `message.models.js`) ; middlewares, constantes et fichiers racine gardent un nom simple (`auth.js`).
+- Écart connu : CONTRIBUTING demande du code en anglais, mais le code existant utilise des noms français (`inscrire`, `listerPourPersonne`…). Suivre le style des fichiers voisins.
