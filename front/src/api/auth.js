@@ -1,8 +1,13 @@
 // Tous les appels à l'API d'authentification, au même endroit.
 // Chaque fonction renvoie les données, ou lance une erreur qui porte le status et les erreurs par champ.
 
+// Adresse de l'API en production (autre domaine), écrite dans le code au moment du build.
+// Absente en local : l'adresse reste /api…, transmise à Express par le proxy de Vite.
+const URL_API = import.meta.env.VITE_API_URL ?? '';
+
 export async function appeler(chemin, options = {}) {
-	const res = await fetch(`/api${chemin}`, {
+	const res = await fetch(`${URL_API}/api${chemin}`, {
+		credentials: 'include', // envoie le cookie de session même vers un autre domaine
 		headers: { 'Content-Type': 'application/json' },
 		...options,
 	});

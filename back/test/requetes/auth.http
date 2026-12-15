@@ -8,18 +8,26 @@
 #   - Base : migrations 001 à 006 + seed.sql. Sur chore/tests-compte, docker-compose.exemple.yml
 #     n'a pas encore la ligne 006-multi-beneficiaires.sql : l'ajouter dans son docker-compose.yml
 #     (sinon le seed échoue), puis `docker compose down -v && docker compose up -d`.
-#   - back/.env : PORT=3000. Sur dev, .env.exemple ne contient plus PORT : l'ajouter à la main.
+#   - back/.env : PORT absent (3000 par défaut) ou PORT=3000.
 #   - Lancer DANS L'ORDRE : REST Client mémorise le cookie de connexion.
 #
 #  Failles connues : « actuel X / attendu Y » = ce que l'API renvoie aujourd'hui / après le correctif.
 # ==========================================================================
 
 
-### 0. Contrôle : API et base joignables → 200 { api: "ok", base: "ok" }
-GET http://localhost:3000/
+### 0. Contrôle : API et base joignables → 200 { api: "ok", database: "ok" }
+GET http://localhost:3000/health
 
 ### 0bis. Repartir d'un état propre → 204
 POST {{baseUrl}}/auth/deconnexion
+
+### 0ter. [CSRF] Requête envoyée par un autre site → 403 « Origine non autorisée »
+POST {{baseUrl}}/auth/deconnexion
+Origin: https://pirate.example
+
+### 0quater. [CSRF] Même requête depuis le front (valeur de CORS_ORIGIN) → 204
+POST {{baseUrl}}/auth/deconnexion
+Origin: http://localhost:5173
 
 
 # ---------------------------------------------------------------- INSCRIPTION

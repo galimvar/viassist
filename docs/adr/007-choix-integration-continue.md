@@ -1,7 +1,7 @@
 # ADR 007 - Intégration continue
 
 Date : 2026-11-30  
-Mise à jour : 2026-12-01 (base de test, secret JWT et smoke test)  
+Mise à jour : 2026-12-01 (base de test, secret JWT et smoke test), 2026-12-02 (ESLint et Prettier du front)  
 Statut : Proposé
 
 ## Contexte
@@ -9,7 +9,7 @@ L'[ADR 002](./002-choix-conventions-equipe.md) fixe une configuration commune ES
 
 La branche `dev` n'est pas protégée. Une pull request dont le lint échoue, ou dont le front ne compile plus, peut donc être mergée sans que personne ne s'en aperçoive.
 
-Le dépôt n'a pas de `package.json` à la racine : `back/` et `front/` ont chacun leurs dépendances, leur `package-lock.json` et leurs propres outils (ESLint et Prettier pour le back, oxlint et Vite pour le front).
+Le dépôt n'a pas de `package.json` à la racine : `back/` et `front/` ont chacun leurs dépendances, leur `package-lock.json` et leurs propres outils (ESLint et Prettier des deux côtés, Vite en plus pour le front).
 
 Pour démarrer, le back a besoin d'une base PostgreSQL (variables `DB_*`) et d'une clé `JWT_SECRET` qui signe les jetons de connexion. En local, ces valeurs sont dans `back/.env`, gitignoré, qui n'existe donc pas sur GitHub. La clé JWT ne doit jamais être écrite dans le dépôt.
 
@@ -42,7 +42,7 @@ Pour démarrer, le back a besoin d'une base PostgreSQL (variables `DB_*`) et d'u
 - Le workflow se déclenche à chaque pull request
 - Deux jobs s'exécutent en parallèle :
   - `ci-back-end` : `npm ci`, `npm run lint`, `npm run format:check`
-  - `ci-front-end` : `npm ci`, `npm run lint`, `npm run build`
+  - `ci-front-end` : `npm ci`, `npm run lint`, `npm run format:check`, `npm run build`
 - Node 26, avec un cache npm propre à chaque dossier (option `cache-dependency-path`) pour accélérer l'installation des dépendances
 - L'étape de tests du back est prévue mais commentée : elle sera activée quand Vitest sera installé
 - Le job back dispose d'une base PostgreSQL 16 de test (service du job, mêmes locale `fr-FR` et fuseau que `bdd/docker-compose.exemple.yml`). Son mot de passe est en clair dans le YAML : la base est jetable et injoignable, ce n'est pas un secret
@@ -66,7 +66,7 @@ Pour démarrer, le back a besoin d'une base PostgreSQL (variables `DB_*`) et d'u
 
 ### Inconvénients
 - Tant que `dev` n'est pas protégée, une CI rouge n'empêche pas le merge : il faut toujours vérifier le résultat avant d'approuver. Rendre la CI obligatoire passe par une règle de protection de branche dans les paramètres GitHub, à décider en équipe
-- oxlint ne signale certaines erreurs que comme des avertissements, qui ne font pas échouer la CI : par exemple un composant utilisé sans être importé. Durcir la configuration d'oxlint est à décider en équipe
+- Les avertissements ESLint du front (`no-console`, `react-hooks/exhaustive-deps`) ne font pas échouer la CI : il faut penser à les lire
 - Sans tests automatisés, la CI vérifie la forme du code, sa compilation et le démarrage de l'API (smoke test), mais pas le comportement des fonctionnalités
 - Les secrets ne sont pas transmis aux pull requests venant d'un fork ni à Dependabot : le smoke test y échoue. Les branches doivent être poussées sur le dépôt lui-même
 - Seul le propriétaire du dépôt peut créer ou remplacer le secret `JWT_SECRET_TEST`. Sa valeur ne peut pas être relue : si elle est perdue, on en génère une nouvelle

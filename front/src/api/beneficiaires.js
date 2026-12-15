@@ -36,6 +36,12 @@ export const getAgendaDay = (beneficiaireId, decalage) =>
 export const getAgendaWeek = (beneficiaireId, decalage) =>
 	appeler(`/beneficiaires/${beneficiaireId}/agenda/semaine?decalage=${decalage}`);
 
+export const createEvent = (beneficiaireId, evenement) =>
+	appeler(`/beneficiaires/${beneficiaireId}/agenda/evenements`, {
+		method: 'POST',
+		body: JSON.stringify(evenement),
+	});
+
 export const getMessagesByDate = (beneficiaireId, date) =>
 	appeler(`/beneficiaires/${beneficiaireId}/messages?date=${date}`);
 
