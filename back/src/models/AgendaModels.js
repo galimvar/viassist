@@ -114,3 +114,18 @@ export const createEvents = async (evenement, beneficiaireId, personneId) => {
 	);
 	return rows[0];
 };
+
+export const checkEvent = async (eventId, beneficiaireId) => {
+	const { rows } = await db.query(
+		`SELECT evenement.id, personne_id FROM evenement WHERE evenement.id = $1 AND evenement.beneficiaire_id = $2`,
+		[eventId, beneficiaireId],
+	);
+	return rows[0] ?? null;
+};
+
+export const deleteEvent = async (eventId, beneficiaireId) => {
+	await db.query('DELETE FROM evenement WHERE id = $1 AND beneficiaire_id = $2', [
+		eventId,
+		beneficiaireId,
+	]);
+};
