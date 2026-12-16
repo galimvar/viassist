@@ -1,9 +1,9 @@
 import { Router } from 'express';
-import * as beneficiaireController from '../controllers/beneficiaireControllers.js';
+import * as beneficiaireController from '../controllers/beneficiaire.controllers.js';
 import { auth, exigerRoleSur } from '../middlewares/auth.js';
 import { ROLES } from '../constantes/roles.js';
-import { agendaRoute } from './agendaRoutes.js';
-import { messageRouter } from './messageRoutes.js';
+import { agendaRoute } from './agenda.routes.js';
+import { messageRouter } from './message.routes.js';
 
 export const beneficiaireRouter = Router();
 

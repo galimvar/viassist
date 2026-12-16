@@ -1,4 +1,4 @@
-import * as Roles from '../models/RolesModels.js';
+import * as Roles from '../models/roles.models.js';
 
 export async function getRoles() {
 	const roles = await Roles.trouverRoles();

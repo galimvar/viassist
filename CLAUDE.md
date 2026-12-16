@@ -37,7 +37,7 @@ Couches strictes, une ressource = un fichier par couche :
 - **Invitations** : un admin n'ajoute pas un membre, il l'**invite** (`accompagner.statut = 'en_attente'`). Une invitation ne donne aucun accès et n'apparaît pas dans la liste des membres tant que la personne ne l'a pas acceptée (`/api/invitations`, sans `exigerRoleSur` : tout est filtré sur `req.personne.id`). L'invitation répond toujours 202 avec le même message, que le mail existe ou non (pas d'énumération des comptes). Toute requête qui donne un accès filtre donc sur `statut = 'accepte'`, `beneficiaire.est_archive` et `personne.est_archive` (voir `trouverRoleDe`).
 - **controllers** : validation de la _forme_ des entrées (types, formats, longueurs), normalisation, puis appel du service et réponse HTTP.
 - **services** : règles métier (unicité, hash bcrypt, signature JWT).
-- **models** : seul endroit où il y a du SQL. Toujours en requêtes paramétrées (`$1`, …). Le JSON est souvent construit directement en SQL (`json_build_object`, `json_agg`) : voir `models/AgendaModels.js`.
+- **models** : seul endroit où il y a du SQL. Toujours en requêtes paramétrées (`$1`, …). Le JSON est souvent construit directement en SQL (`json_build_object`, `json_agg`) : voir `models/agenda.models.js`.
 - **Erreurs** : lancer `new ErreurHttp(status, message, details)` (`erreurs.js`). Express 5 transmet seul les rejets des handlers `async` au middleware `middlewares/erreurs.js`, qui renvoie `{ message, erreurs }` : pas de try/catch dans les contrôleurs.
 - **Rôles** : `constantes/roles.js` (ADMIN 1, INVITE 2, PROCHE 3, INTERVENANT 4, BENEFICIAIRE 5). Ce sont les id de la table `role`, dupliqués dans `front/src/constantes/roles.js` : modifier les trois ensemble. Le rôle BENEFICIAIRE est réservé au compte lié au bénéficiaire (`beneficiaire.personne_id`), et un bénéficiaire garde toujours au moins un admin.
 - La suppression d'une personne est un archivage logique (`personne.est_archive`), pas un `DELETE`.
@@ -54,4 +54,5 @@ Couches strictes, une ressource = un fichier par couche :
 - Gitflow : branches `feature/…`, `fix/…`, etc. créées depuis `dev`, PR vers `dev` (jamais de push sur `dev` ni `main`).
 - Conventional Commits en anglais, à l'impératif, en minuscules, 72 caractères max : `feat(back): add …`.
 - Avant une PR : `npm run lint` et `npm run format`. Ne pas modifier la config ESLint/Prettier sans en parler à l'équipe.
-- Écart connu : CONTRIBUTING demande du code en anglais et des fichiers `name.layer.js`, mais le code existant utilise des noms français et `agendaControllers.js`. Suivre le style des fichiers voisins.
+- Fichiers du back : `ressource.couche.js` en kebab-case, couche = nom du dossier (`agenda.controllers.js`, `message.models.js`) ; middlewares, constantes et fichiers racine gardent un nom simple (`auth.js`).
+- Écart connu : CONTRIBUTING demande du code en anglais, mais le code existant utilise des noms français (`inscrire`, `listerPourPersonne`…). Suivre le style des fichiers voisins.

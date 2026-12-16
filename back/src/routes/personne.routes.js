@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import * as personneController from '../controllers/personneControllers.js';
+import * as personneController from '../controllers/personne.controllers.js';
 import { auth } from '../middlewares/auth.js';
 
 export const personneRoute = Router();

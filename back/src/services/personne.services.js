@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 
-import * as Personne from '../models/PersonneModels.js';
+import * as Personne from '../models/personne.models.js';
 import { ErreurHttp } from '../erreurs.js';
 
 const COUT_HASH = 10;

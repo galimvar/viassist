@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import bcrypt from 'bcryptjs';
-import * as Personne from '../../src/models/PersonneModels.js';
-import { modifierUser } from '../../src/services/personneServices.js';
+import * as Personne from '../../src/models/personne.models.js';
+import { modifierUser } from '../../src/services/personne.services.js';
 import { hacher, erreurUnique, echoueAvec } from './outils.js';
 
 // Modèle mocké : pas de base, pas de .env (cf. vitest.config.js)
-vi.mock('../../src/models/PersonneModels.js');
+vi.mock('../../src/models/personne.models.js');
 
 const ANCIEN = 'Motdepasse1!';
 const NOUVEAU = 'NouveauMdp2!';

@@ -1,5 +1,5 @@
-import * as Beneficiaire from '../models/BeneficiaireModels.js';
-import * as Personne from '../models/PersonneModels.js';
+import * as Beneficiaire from '../models/beneficiaire.models.js';
+import * as Personne from '../models/personne.models.js';
 import { ROLES } from '../constantes/roles.js';
 import { ErreurHttp } from '../erreurs.js';
 

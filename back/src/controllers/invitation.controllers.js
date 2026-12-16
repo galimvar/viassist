@@ -1,4 +1,4 @@
-import * as invitationService from '../services/invitationServices.js';
+import * as invitationService from '../services/invitation.services.js';
 import { ErreurHttp } from '../erreurs.js';
 
 // :beneficiaireId vient de l'URL, donc c'est une chaîne (même traitement que dans exigerRoleSur)
