@@ -251,6 +251,9 @@ Content-Type: application/json
     "mot_de_passe":"Motdepasse1!"
 }
 
+### SBug. Bug sur la suppression liée aux participants - renvoie 204 si l'événement existe bien et 404 s'il est introuvable.
+DELETE {{baseUrl}}/beneficiaires/1/agenda/evenements/15
+
 ### S2. Créer un événement à supprimer chez Marguerite - renvoie 201 (noter l'id de la réponse)
 POST {{baseUrl}}/beneficiaires/1/agenda/evenements
 Content-Type: application/json
@@ -315,8 +318,8 @@ Content-Type: application/json
     "mot_de_passe":"Motdepasse1!"
 }
 
-### S12. Événement de Paul (Georges) demandé via l'agenda de Marguerite - renvoie 404 - ajouter l'id de l'event creer
+### S12. Événement de Paul (Georges) demandé via l'agenda de Marguerite - renvoie 404 - ajouter l'id de l'événement créé
 DELETE {{baseUrl}}/beneficiaires/1/agenda/evenements/1386
 
-### S13. Sophie, simple proche chez Georges, supprime l'événement de Paul - renvoie 403 - ajouter l'id de l'event creer
+### S13. Sophie, simple proche chez Georges, supprime l'événement de Paul - renvoie 403 - ajouter l'id de l'événement créé
 DELETE {{baseUrl}}/beneficiaires/2/agenda/evenements/1386
