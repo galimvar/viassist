@@ -177,11 +177,11 @@ const AgendaDay = ({ decalage, dateFormat }) => {
 									key={element.id}
 									style={{ transform: `translateY(${y}rem)` }}
 								>
-									{/* Here is the name and time of the event. padEnd is to prevent the minutes to display incorrectly */}
+									{/* Here is the name and time of the event. padStart is to prevent the minutes to display incorrectly */}
 									<summary className="collapse-title font-semibold text-base flex items-center justify-between">
 										<div>
 											<time>
-												{`${hour}:${String(minute).padEnd(2, '0')}`}{' '}
+												{`${hour}:${String(minute).padStart(2, '0')}`}{' '}
 											</time>
 											<span>{element.intitule}</span>
 										</div>
