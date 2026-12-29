@@ -1,13 +1,13 @@
 import { describe, it, expect, vi } from 'vitest';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import * as Personne from '../../src/models/PersonneModels.js';
-import { inscrire, connecter, profil } from '../../src/services/authServices.js';
+import * as Personne from '../../src/models/personne.models.js';
+import { inscrire, connecter, profil } from '../../src/services/auth.services.js';
 import { hacher, erreurUnique, echoueAvec } from './outils.js';
 
 // Le modèle est remplacé par des fonctions vides : aucun SQL, db.js n'est jamais chargé.
 // Les tests tournent donc sans base ni .env, sur n'importe quelle branche (cf. vitest.config.js).
-vi.mock('../../src/models/PersonneModels.js');
+vi.mock('../../src/models/personne.models.js');
 
 const MOT_DE_PASSE = 'Motdepasse1!';
 

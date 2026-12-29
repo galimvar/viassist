@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import * as api from '../api/auth.js';
-import { oublierIdMemorise } from './memoireBeneficiaire.js';
+import { oublierIdMemorise } from './memoire-beneficiaire.js';
 
 const AuthContext = createContext(null);
 

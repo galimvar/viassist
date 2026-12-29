@@ -1,4 +1,4 @@
-import * as beneficiaireService from '../services/beneficiaireServices.js';
+import * as beneficiaireService from '../services/beneficiaire.services.js';
 import { ErreurHttp } from '../erreurs.js';
 
 const FORMAT_DATE = /^\d{4}-\d{2}-\d{2}$/;

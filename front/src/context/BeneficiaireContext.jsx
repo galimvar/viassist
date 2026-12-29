@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { useAuth } from './AuthContext.jsx';
-import { beneficiaireParDefaut } from './beneficiaireParDefaut.js';
-import { lireIdMemorise, memoriserId } from './memoireBeneficiaire.js';
+import { beneficiaireParDefaut } from './beneficiaire-par-defaut.js';
+import { lireIdMemorise, memoriserId } from './memoire-beneficiaire.js';
 import * as api from '../api/beneficiaires.js';
 
 const BeneficiaireContext = createContext(null);

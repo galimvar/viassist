@@ -2,13 +2,13 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import { db } from './db.js';
-import { personneRoute as personneRouter } from './routes/personneRoutes.js';
+import { personneRoute as personneRouter } from './routes/personne.routes.js';
 import { gestionErreurs } from './middlewares/erreurs.js';
 import { verifierOrigine } from './middlewares/origine.js';
-import { authRouter } from './routes/authRoutes.js';
-import { rolesRoute as rolesRouter } from './routes/rolesRoutes.js';
-import { beneficiaireRouter } from './routes/beneficiaireRoutes.js';
-import { invitationRouter } from './routes/invitationRoutes.js';
+import { authRouter } from './routes/auth.routes.js';
+import { rolesRoute as rolesRouter } from './routes/roles.routes.js';
+import { beneficiaireRouter } from './routes/beneficiaire.routes.js';
+import { invitationRouter } from './routes/invitation.routes.js';
 
 export const app = express();
 

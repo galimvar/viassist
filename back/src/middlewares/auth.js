@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 import { ErreurHttp } from '../erreurs.js';
 // Exception assumée à l'ADR 004 (cf. ADR 006) : le contrôle d'accès est transverse, il lit le modèle directement
-import * as Beneficiaire from '../models/BeneficiaireModels.js';
+import * as Beneficiaire from '../models/beneficiaire.models.js';
 
 // Qui es-tu ? Remplit req.personne
 export function auth(req, res, next) {

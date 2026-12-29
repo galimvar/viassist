@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import * as Personne from '../models/PersonneModels.js';
+import * as Personne from '../models/personne.models.js';
 import { ErreurHttp } from '../erreurs.js';
 
 const COUT_HASH = 10; // plus c'est haut, plus c'est lent (et sûr)

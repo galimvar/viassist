@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import * as invitationController from '../controllers/invitationControllers.js';
+import * as invitationController from '../controllers/invitation.controllers.js';
 import { auth } from '../middlewares/auth.js';
 
 // Côté personne INVITÉE : pas d'exigerRoleSur, puisqu'elle n'a encore aucun rôle chez ce bénéficiaire.

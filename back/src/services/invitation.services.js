@@ -1,4 +1,4 @@
-import * as Beneficiaire from '../models/BeneficiaireModels.js';
+import * as Beneficiaire from '../models/beneficiaire.models.js';
 import { ErreurHttp } from '../erreurs.js';
 
 // Une personne ne voit et ne traite que SES invitations : personneId vient toujours du jeton

@@ -1,4 +1,4 @@
-import * as messageService from '../services/messageService.js';
+import * as messageService from '../services/message.services.js';
 import { ErreurHttp } from '../erreurs.js';
 
 //==================== CONSTANTES GLOBALES ====================//
