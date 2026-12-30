@@ -42,6 +42,11 @@ export const createEvent = (beneficiaireId, evenement) =>
 		body: JSON.stringify(evenement),
 	});
 
+export const deleteEvent = (beneficiaireId, eventId) =>
+	appeler(`/beneficiaires/${beneficiaireId}/agenda/evenements/${eventId}`, {
+		method: 'DELETE',
+	});
+
 export const getMessagesByDate = (beneficiaireId, date) =>
 	appeler(`/beneficiaires/${beneficiaireId}/messages?date=${date}`);
 
