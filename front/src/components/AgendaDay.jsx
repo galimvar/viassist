@@ -68,7 +68,7 @@ const AgendaDay = ({ decalage, dateFormat, refreshCount }) => {
 			setEvents(Object.values(json)[0]);
 		};
 		chargerData();
-	}, [decalage, beneficiaireId, dateFormat]);
+	}, [decalage, beneficiaireId, dateFormat, refreshCount]);
 
 	if (!data)
 		return (
