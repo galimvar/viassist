@@ -35,6 +35,7 @@ services:
             - ./migrations/006-multi-beneficiaires.sql:/docker-entrypoint-initdb.d/006-multi-beneficiaires.sql
             - ./migrations/007-role-applicatif.sql:/docker-entrypoint-initdb.d/007-role-applicatif.sql
             - ./migrations/008-fuseau-horaire.sql:/docker-entrypoint-initdb.d/008-fuseau-horaire.sql
+            - ./migrations/009-participer-cascade.sql:/docker-entrypoint-initdb.d/009-participer-cascade.sql
             - ./seed.sql:/docker-entrypoint-initdb.d/02_seed.sql
             - viassist-data:/var/lib/postgresql/data
 

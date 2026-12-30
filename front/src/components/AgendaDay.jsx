@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { getAgendaDay } from '../api/beneficiaires.js';
+import { getAgendaDay, deleteEvent } from '../api/beneficiaires.js';
 import { useBeneficiaire } from '../context/BeneficiaireContext.jsx';
-import { Stethoscope, HouseHeart, UserRoundGroup } from 'lucide-react';
+import { Stethoscope, HouseHeart, UserRoundGroup, Trash } from 'lucide-react';
 
 // Function to adjust the display of the date. Long : vendredi 20 decembre, short : vendredi 20 dec. .
 const formaterDateLong = (iso) =>
@@ -39,6 +39,23 @@ const AgendaDay = ({ decalage, dateFormat }) => {
 	const [events, setEvents] = useState([]);
 	const beneficiaireId = useBeneficiaire().actif.id;
 
+	const handleDelete = async (eventId) => {
+		// 1. Confirmation : si l'utilisateur annule, on s'arrête là
+		const delValidation = window.confirm('Supprimer cet événement ?');
+		if (!delValidation) return;
+
+		try {
+			// 2. Suppression côté back
+			await deleteEvent(beneficiaireId, eventId);
+
+			// 3. Retirer l'événement de l'affichage
+			setEvents((prev) => prev.filter((evenement) => evenement.id !== eventId));
+		} catch (err) {
+			// 4. Le back a refusé (403, 404...) : on affiche son message
+			alert(err.message);
+		}
+	};
+
 	useEffect(() => {
 		const chargerData = async () => {
 			const json = await getAgendaDay(beneficiaireId, decalage);
@@ -51,7 +68,7 @@ const AgendaDay = ({ decalage, dateFormat }) => {
 			setEvents(Object.values(json)[0]);
 		};
 		chargerData();
-	}, [decalage, beneficiaireId]);
+	}, [decalage, beneficiaireId, dateFormat]);
 
 	if (!data)
 		return (
@@ -61,22 +78,19 @@ const AgendaDay = ({ decalage, dateFormat }) => {
 		);
 
 	const statsTypeEvents = { medical: 0, intervention: 0, family: 0 };
-	const days = Object.keys(data);
-	for (let i = 0; i < days.length; i++) {
-		for (const event of data[days[i]]) {
-			if (
-				event.type_evenement.intitule.toLowerCase() === 'paramédical' ||
-				event.type_evenement.intitule.toLowerCase() === 'médical'
-			)
-				statsTypeEvents.medical += 1;
-			if (event.type_evenement.intitule.toLowerCase() === 'aide à domicile')
-				statsTypeEvents.intervention += 1;
-			if (
-				event.type_evenement.intitule.toLowerCase() === 'proches' ||
-				event.type_evenement.intitule.toLowerCase() === 'autres'
-			)
-				statsTypeEvents.family += 1;
-		}
+	for (const event of events) {
+		if (
+			event.type_evenement.intitule.toLowerCase() === 'paramédical' ||
+			event.type_evenement.intitule.toLowerCase() === 'médical'
+		)
+			statsTypeEvents.medical += 1;
+		if (event.type_evenement.intitule.toLowerCase() === 'aide à domicile')
+			statsTypeEvents.intervention += 1;
+		if (
+			event.type_evenement.intitule.toLowerCase() === 'proches' ||
+			event.type_evenement.intitule.toLowerCase() === 'autres'
+		)
+			statsTypeEvents.family += 1;
 	}
 
 	return (
@@ -157,16 +171,35 @@ const AgendaDay = ({ decalage, dateFormat }) => {
 							return (
 								// Each event will be displayed as follow
 								<details
-									className={`absolute top-0 inset-x-1 collapse bg-base-100 border border-base-300 w-[55dvw] open:z-10 justify-self-center ${COULEURS[element.type_evenement.intitule] ?? COULEUR_DEFAUT}`}
+									className={`absolute group top-0 inset-x-1 collapse bg-base-100 border border-base-300 w-[55dvw] open:z-10 justify-self-center ${COULEURS[element.type_evenement.intitule] ?? COULEUR_DEFAUT}`}
 									name="my-accordion-det-1"
 									open
 									key={element.id}
 									style={{ transform: `translateY(${y}rem)` }}
 								>
-									{/* Here is the name and time of the event. padEnd is to prevent the minutes to display incorrectly */}
-									<summary className="collapse-title font-semibold text-base">
-										<time>{`${hour}:${String(minute).padEnd(2, '0')}`} </time>
-										<span>{element.intitule}</span>
+									{/* Here is the name and time of the event. padStart is to prevent the minutes to display incorrectly */}
+									<summary className="collapse-title font-semibold text-base flex items-center justify-between">
+										<div>
+											<time>
+												{`${hour}:${String(minute).padStart(2, '0')}`}{' '}
+											</time>
+											<span>{element.intitule}</span>
+										</div>
+										<div className="hidden group-open:inline-flex">
+											<button
+												type="button"
+												className="btn btn-square size-8"
+												aria-label="bouton supprimer"
+												onClick={(e) => {
+													{
+														e.preventDefault();
+														handleDelete(element.id);
+													}
+												}}
+											>
+												<Trash color="red" />
+											</button>
+										</div>
 									</summary>
 
 									{/* Here is the commentary section of each events */}
