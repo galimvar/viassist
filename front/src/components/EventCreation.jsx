@@ -34,7 +34,7 @@ const formatDateRecap = (date) => {
 	return `${day}/${month}/${year}`;
 };
 
-const EventCreation = () => {
+const EventCreation = ({ handleCreation }) => {
 	const [formData, setFormData] = useState(FORM_VIDE);
 	const [sending, setSending] = useState(false);
 	const confirmRef = useRef(null);
@@ -73,6 +73,7 @@ const EventCreation = () => {
 			setFormData(FORM_VIDE);
 			formRef.current.reset();
 			confirmRef.current.close();
+			handleCreation();
 		} catch (err) {
 			console.error(err);
 			alert(err.message);
