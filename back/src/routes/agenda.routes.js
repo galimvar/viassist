@@ -20,3 +20,10 @@ agendaRoute.post(
 	exigerRoleSur(...ROLES_CREATION_EVENEMENT),
 	AgendaController.createEvent,
 );
+
+agendaRoute.delete(
+	'/evenements/:eventId',
+	auth,
+	exigerRoleSur(ROLES.ADMIN, ROLES.PROCHE),
+	AgendaController.deleteEvent,
+);

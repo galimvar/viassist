@@ -36,7 +36,7 @@ const HAUTEUR_HEURES = 3;
 const anchorLeft = 'left-[0.25dvw]';
 const anchorRight = 'right-[0.25dvw]';
 
-const AgendaWeek = ({ decalage, dateFormat }) => {
+const AgendaWeek = ({ decalage, dateFormat, refreshCount }) => {
 	const [data, setData] = useState();
 	const beneficiaireId = useBeneficiaire().actif.id;
 	``;
@@ -54,7 +54,7 @@ const AgendaWeek = ({ decalage, dateFormat }) => {
 			});
 		};
 		chargerData();
-	}, [decalage, dateFormat, beneficiaireId]);
+	}, [decalage, dateFormat, beneficiaireId, refreshCount]);
 
 	if (!data)
 		return (
