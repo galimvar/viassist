@@ -9,6 +9,11 @@ const Agenda = () => {
 	const [displayChoice, setDisplayChoice] = useState('Jour');
 	const [decalage, setDecalage] = useState(0);
 	const [date, setDate] = useState('');
+	const [refreshCount, setRefreshCount] = useState(0);
+
+	const refreshAgenda = () => {
+		setRefreshCount((prev) => prev + 1);
+	};
 
 	return (
 		<>
@@ -94,7 +99,7 @@ const Agenda = () => {
 							<CalendarPlus className="lg:size-10 size-6 m-2" />
 						</summary>
 						<div className="dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
-							<EventCreation />
+							<EventCreation handleCreation={refreshAgenda} />
 						</div>
 					</details>
 				</div>
@@ -104,13 +109,25 @@ const Agenda = () => {
 					className="justify-items-center row-start-3 align-start lg:h-[66dvh] lg:w-full w-[90dvw] mx-auto"
 				>
 					{displayChoice === 'Jour' && (
-						<AgendaDay decalage={decalage} dateFormat={setDate} />
+						<AgendaDay
+							decalage={decalage}
+							dateFormat={setDate}
+							refreshCount={refreshCount}
+						/>
 					)}
 					{displayChoice === 'Semaine' && (
-						<AgendaWeek decalage={decalage} dateFormat={setDate} />
+						<AgendaWeek
+							decalage={decalage}
+							dateFormat={setDate}
+							refreshCount={refreshCount}
+						/>
 					)}
 					{displayChoice === 'Mois' && (
-						<AgendaMonth decalage={decalage} dateFormat={setDate} />
+						<AgendaMonth
+							decalage={decalage}
+							dateFormat={setDate}
+							refreshCount={refreshCount}
+						/>
 					)}
 				</article>
 			</section>

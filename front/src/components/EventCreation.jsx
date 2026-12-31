@@ -34,10 +34,11 @@ const formatDateRecap = (date) => {
 	return `${day}/${month}/${year}`;
 };
 
-const EventCreation = () => {
+const EventCreation = ({ handleCreation }) => {
 	const [formData, setFormData] = useState(FORM_VIDE);
 	const [sending, setSending] = useState(false);
 	const confirmRef = useRef(null);
+	const formRef = useRef(null);
 	const beneficiaireId = useBeneficiaire().actif.id;
 
 	const handleChange = (e) => {
@@ -70,7 +71,9 @@ const EventCreation = () => {
 			await createEvent(beneficiaireId, payload);
 
 			setFormData(FORM_VIDE);
+			formRef.current.reset();
 			confirmRef.current.close();
+			handleCreation();
 		} catch (err) {
 			console.error(err);
 			alert(err.message);
@@ -81,7 +84,7 @@ const EventCreation = () => {
 
 	return (
 		<>
-			<form onSubmit={handleSubmit}>
+			<form onSubmit={handleSubmit} ref={formRef}>
 				<ChampModifier
 					id="intitule"
 					label="Intitulé"

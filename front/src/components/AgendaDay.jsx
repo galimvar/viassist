@@ -34,7 +34,7 @@ const HEURES = Array.from({ length: 24 }, (_, i) => i);
 //Setup of high for every bloc and separation between lines of agenda background
 const HAUTEUR_HEURES = 3;
 
-const AgendaDay = ({ decalage, dateFormat }) => {
+const AgendaDay = ({ decalage, dateFormat, refreshCount }) => {
 	const [data, setData] = useState();
 	const [events, setEvents] = useState([]);
 	const beneficiaireId = useBeneficiaire().actif.id;
@@ -68,7 +68,7 @@ const AgendaDay = ({ decalage, dateFormat }) => {
 			setEvents(Object.values(json)[0]);
 		};
 		chargerData();
-	}, [decalage, beneficiaireId, dateFormat]);
+	}, [decalage, beneficiaireId, dateFormat, refreshCount]);
 
 	if (!data)
 		return (
