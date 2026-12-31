@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import ChampModifier from './ChampModifier.jsx';
 import { createEvent } from '../api/beneficiaires.js';
 import { useBeneficiaire } from '../context/BeneficiaireContext.jsx';
+import { defaultEnd } from '../utils/default-end.js';
 
 const TYPES = {
 	1: 'Médical',
@@ -38,6 +39,8 @@ const EventCreation = ({ handleCreation }) => {
 	const [formData, setFormData] = useState(FORM_VIDE);
 	const [sending, setSending] = useState(false);
 	const confirmRef = useRef(null);
+	const isEndDateChanged = useRef(false);
+	const isEndTimeChanged = useRef(false);
 	const formRef = useRef(null);
 	const beneficiaireId = useBeneficiaire().actif.id;
 
@@ -47,11 +50,37 @@ const EventCreation = ({ handleCreation }) => {
 	};
 
 	const updateField = (name) => (value) => {
+		const newForm = { ...formData, [name]: value };
+
 		setFormData((prev) => ({ ...prev, [name]: value }));
+
+		if (name === 'date_fin') isEndDateChanged.current = true;
+		if (name === 'heure_fin') isEndTimeChanged.current = true;
+
+		if (newForm.date_debut && newForm.heure_debut) {
+			const defaultEndData = defaultEnd(newForm.date_debut, newForm.heure_debut);
+			if (!isEndTimeChanged.current) {
+				setFormData((prev) => ({ ...prev, heure_fin: defaultEndData.heure_fin }));
+			}
+
+			if (!isEndDateChanged.current) {
+				setFormData((prev) => ({ ...prev, date_fin: defaultEndData.date_fin }));
+			}
+		} else if (newForm.date_debut && !isEndDateChanged.current) {
+			setFormData((prev) => ({ ...prev, date_fin: newForm.date_debut }));
+		}
 	};
 
 	const handleSubmit = (e) => {
 		e.preventDefault();
+		const startDate = `${formData.date_debut}T${formData.heure_debut}`;
+		const endDate = `${formData.date_fin}T${formData.heure_fin}`;
+
+		if (endDate <= startDate) {
+			alert('La fin doit être après le début.');
+			return;
+		}
+
 		confirmRef.current.showModal();
 	};
 
@@ -74,6 +103,8 @@ const EventCreation = ({ handleCreation }) => {
 			formRef.current.reset();
 			confirmRef.current.close();
 			handleCreation();
+			isEndDateChanged.current = false;
+			isEndTimeChanged.current = false;
 		} catch (err) {
 			console.error(err);
 			alert(err.message);
