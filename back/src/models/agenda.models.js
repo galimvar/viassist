@@ -7,7 +7,16 @@ const EVENEMENTS = `(
          CASE WHEN p.id IS NULL THEN NULL
               ELSE json_build_object('id', p.id, 'prenom', p.prenom, 'nom', p.nom) END AS personne,
          CASE WHEN t.id IS NULL THEN NULL
-              ELSE json_build_object('id', t.id, 'intitule', t.intitule) END AS type_evenement
+              ELSE json_build_object('id', t.id, 'intitule', t.intitule) END AS type_evenement,
+              (SELECT COALESCE(
+                        json_agg(
+                                json_build_object('id',part.id,'nom',part.nom, 'prenom',part.prenom) ORDER BY part.id),
+                                '[]'::json)
+                                FROM participer pa
+                                JOIN personne part ON part.id = pa.personne_id
+                                JOIN beneficiaire b ON b.id = ev.beneficiaire_id
+                                WHERE pa.evenement_id = ev.id
+                                AND part.id IS DISTINCT FROM b.personne_id) AS participants
   FROM evenement ev
   LEFT JOIN personne p ON p.id = ev.personne_id
   LEFT JOIN type_evenement t ON t.id = ev.type_evenement_id

@@ -34,6 +34,15 @@ GET {{baseUrl}}/beneficiaires/999/agenda/jour
 ### 9. Identifiant de bénéficiaire invalide - renvoie 404 (et surtout pas 500)
 GET {{baseUrl}}/beneficiaires/abc/agenda/jour
 
+# ---------------------------------------------------------------- PARTICIPANTS (Sophie connectée)
+# Les décalages sont calculés pour le 01/01/2027 : à adapter pour retomber sur la date visée
+
+### P1. Jour du 02/11/2025 chez Marguerite - renvoie 200, « Repas du dimanche en famille » avec Sophie, Laurent et Camille (sans Marguerite)
+GET {{baseUrl}}/beneficiaires/1/agenda/jour?decalage=-425
+
+### P2. Semaine du 23/11/2026 chez Georges (sans compte) - renvoie 200, « Visite de Sophie et Camille » avec Sophie et Camille
+GET {{baseUrl}}/beneficiaires/2/agenda/semaine?decalage=-5
+
 # ---------------------------------------------------------------- INTERVENANT (Thomas)
 
 ### 10. Connexion de Thomas (intervenant chez Marguerite et chez Georges) - renvoie 200
